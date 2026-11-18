@@ -1,0 +1,389 @@
+#pragma once
+#define _USE_MATH_DEFINES
+
+#define SQ (x) ((x)* (x))
+
+#include <cmath>
+#include <iostream>
+
+template <typename T>
+static T Lerp(const T a, const T b, float t)
+{
+	return a * (1.0f - t) + (b * t);
+}
+
+class Vector3
+{
+public:
+	Vector3()
+	{
+		x = y = z = 0.0f;
+	}
+	Vector3(float _x, float _y, float _z)
+	{
+		x = _x;
+		y = _y;
+		z = _z;
+	}
+	union
+	{
+		float v[3];
+		struct
+		{
+			float x, y, z;
+		};
+	};
+
+	float Length()
+	{
+		return (sqrt((x * x) + (y * y) + (z * z)));
+	}
+	float LengthSquared()
+	{
+		return (x * x) + (y * y) + (z * z);
+	}
+
+	Vector3 Normalized()
+	{
+		float len = 1.0f / sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+		return Vector3(x * len, y * len, z * len);
+	}
+	float NormalizedGetLength()
+	{
+		float length = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+		float len = 1.0f / length;
+		v[0] *= len;
+		v[1] *= len;
+		v[2] *= len;
+		return length;
+	}
+
+	float Dot(const Vector3& pVec)
+	{
+		return v[0] * pVec.v[0] + v[1] * pVec.v[1] + v[2] * pVec.v[2];
+	}
+	Vector3 Cross(const Vector3& v1)
+	{
+		return Vector3(v1.v[1] * v[2] - v1.v[2] * v[1],
+						v1.v[2] * v[0] - v1.v[0] * v[2],
+						v1.v[0] * v[1] - v1.v[1] * v[0]);
+	}
+
+	Vector3 Max(const Vector3& v1, const Vector3& v2)
+	{
+		return Vector3(std::max(v1.v[0], v2.v[0]),
+						std::max(v1.v[1], v2.v[1]),
+						std::max(v1.v[2], v2.v[2]));
+	}
+	float Max() const
+	{
+		return std::max(x, std::max(y, z));
+	}
+	Vector3 Min(const Vector3& v1, const Vector3& v2)
+	{
+		return Vector3(std::min(v1.v[0], v2.v[0]),
+			std::min(v1.v[1], v2.v[1]),
+			std::min(v1.v[2], v2.v[2]));
+	}
+	float Min() const
+	{
+		return std::min(x, std::min(y, z));
+	}
+
+#pragma region Vector3 Operators
+
+	Vector3 operator+(const Vector3& pVec) const
+	{
+		return Vector3(v[0] + pVec.v[0], v[1] + pVec.v[1], v[2] + pVec.v[2]);
+	}
+	Vector3 operator+(const float val)
+	{
+		return Vector3(v[0] + val, v[1] + val, v[2] + val);
+	}
+	Vector3 operator-(const Vector3& pVec) const
+	{
+		return Vector3(v[0] - pVec.v[0], v[1] - pVec.v[1], v[2] - pVec.v[2]);
+	}
+
+	Vector3 operator-()
+	{
+		return Vector3(-v[0], -v[1], -v[2]);
+	}
+
+	Vector3 operator*(const Vector3& pVec)
+	{
+		return Vector3(v[0] * pVec.v[0], v[1] * pVec.v[1], v[2] * pVec.v[2]);
+	}
+	Vector3 operator*(const float val)
+	{
+		return Vector3(v[0] * val, v[1] * val, v[2] * val);
+	}
+	Vector3 operator/(const Vector3& pVec)
+	{
+		return Vector3(v[0] / pVec.v[0], v[1] / pVec.v[1], v[2] / pVec.v[2]);
+	}
+	Vector3 operator/(const float val)
+	{
+		return Vector3(v[0] / val, v[1] / val, v[2] / val);
+	}
+
+	Vector3& operator+=(const Vector3& pVec)
+	{
+		v[0] += pVec.v[0];
+		v[1] += pVec.v[1];
+		v[2] += pVec.v[2];
+		return *this;
+	}
+	Vector3& operator+=(const float val)
+	{
+		v[0] += val;
+		v[1] += val;
+		v[2] += val;
+		return *this;
+	}
+	Vector3& operator -=(const Vector3& pVec)
+	{
+		v[0] -= pVec.v[0];
+		v[1] -= pVec.v[1];
+		v[2] -= pVec.v[2];
+		return *this;
+	}
+	Vector3& operator-=(const float val)
+	{
+		v[0] -= val;
+		v[1] -= val;
+		v[2] -= val;
+		return *this;
+	}
+
+	Vector3& operator *=(const Vector3& pVec)
+	{
+		v[0] *= pVec.v[0];
+		v[1] *= pVec.v[1];
+		v[2] *= pVec.v[2];
+		return *this;
+	}
+	Vector3& operator*=(const float val)
+	{
+		v[0] *= val;
+		v[1] *= val;
+		v[2] *= val;
+		return *this;
+	}
+	Vector3& operator /=(const Vector3& pVec)
+	{
+		v[0] /= pVec.v[0];
+		v[1] /= pVec.v[1];
+		v[2] /= pVec.v[2];
+		return *this;
+	}
+	Vector3& operator/=(const float val)
+	{
+		v[0] /= val;
+		v[1] /= val;
+		v[2] /= val;
+		return *this;
+	}
+#pragma endregion
+};
+
+class Vector4
+{
+public:
+	Vector4()
+	{
+		x = y = z = w = 0.0f;
+	}
+	Vector4(float _x, float _y, float _z, float _w)
+	{
+		x = _x;
+		y = _y;
+		z = _z;
+		w = _w;
+	}
+	union
+	{
+		float v[4];
+		struct
+		{
+			float x, y, z, w;
+		};
+	};
+};
+
+class Matrix
+{
+public:
+	union
+	{
+		float a[4][4];
+		float m[16];
+	};
+
+	Matrix()
+	{
+		Identity();
+	}
+
+	// Change to MemSet (faster)
+	void Identity()
+	{
+		memset(m, 0, sizeof(m));
+		a[0][0] = 1;
+		a[1][1] = 1;
+		a[2][2] = 1;
+		a[3][3] = 1;
+	}
+
+	void Translate(Vector3& v)
+	{
+		m[3] += v.x;
+		m[7] += v.y;
+		m[11] += v.z;
+	}
+
+	void RotateX(float angle)
+	{
+		m[5] += cos(angle);
+		m[6] += -sin(angle);
+		m[9] += sin(angle);
+		m[10] += -cos(angle);
+	}
+	void RotateY(float angle)
+	{
+		m[0] += cos(angle);
+		m[2] += sin(angle);
+		m[8] += -sin(angle);
+		m[10] += cos(angle);
+	}
+	void RotateZ(float angle)
+	{
+		m[0] += cos(angle);
+		m[1] += -sin(angle);
+		m[4] += sin(angle);
+		m[5] += cos(angle);
+	}
+
+	void Scale(Vector3& v)
+	{
+		m[0] += v.x;
+		m[5] += v.y;
+		m[10] += v.z;
+	}
+
+	Matrix mul(const Matrix& matrix) const
+	{
+		Matrix ret;
+		ret.m[0] = m[0] * matrix.m[0] + m[1] * matrix.m[4] + m[2] * matrix.m[8] + m[3] * matrix.m[12];
+		ret.m[1] = m[0] * matrix.m[1] + m[1] * matrix.m[5] + m[2] * matrix.m[9] + m[3] * matrix.m[13];
+		ret.m[2] = m[0] * matrix.m[2] + m[1] * matrix.m[6] + m[2] * matrix.m[10] + m[3] * matrix.m[14];
+		ret.m[3] = m[0] * matrix.m[3] + m[1] * matrix.m[7] + m[2] * matrix.m[11] + m[3] * matrix.m[15];
+		ret.m[4] = m[4] * matrix.m[0] + m[5] * matrix.m[4] + m[6] * matrix.m[8] + m[7] * matrix.m[12];
+		ret.m[5] = m[4] * matrix.m[1] + m[5] * matrix.m[5] + m[6] * matrix.m[9] + m[7] * matrix.m[13];
+		ret.m[6] = m[4] * matrix.m[2] + m[5] * matrix.m[6] + m[6] * matrix.m[10] + m[7] * matrix.m[14];
+		ret.m[7] = m[4] * matrix.m[3] + m[5] * matrix.m[7] + m[6] * matrix.m[11] + m[7] * matrix.m[15];
+		ret.m[8] = m[8] * matrix.m[0] + m[9] * matrix.m[4] + m[10] * matrix.m[8] + m[11] * matrix.m[12];
+		ret.m[9] = m[8] * matrix.m[1] + m[9] * matrix.m[5] + m[10] * matrix.m[9] + m[11] * matrix.m[13];
+		ret.m[10] = m[8] * matrix.m[2] + m[9] * matrix.m[6] + m[10] * matrix.m[10] + m[11] * matrix.m[14];
+		ret.m[11] = m[8] * matrix.m[3] + m[9] * matrix.m[7] + m[10] * matrix.m[11] + m[11] * matrix.m[15];
+		ret.m[12] = m[12] * matrix.m[0] + m[13] * matrix.m[4] + m[14] * matrix.m[8] + m[15] * matrix.m[12];
+		ret.m[13] = m[12] * matrix.m[1] + m[13] * matrix.m[5] + m[14] * matrix.m[9] + m[15] * matrix.m[13];
+		ret.m[14] = m[12] * matrix.m[2] + m[13] * matrix.m[6] + m[14] * matrix.m[10] + m[15] * matrix.m[14];
+		ret.m[15] = m[12] * matrix.m[3] + m[13] * matrix.m[7] + m[14] * matrix.m[11] + m[15] * matrix.m[15];
+		return ret;
+	}
+	Vector4 Mul(const Vector4& v)
+	{
+		return Vector4(
+			(v.x * m[0] + v.y * m[1] + v.z * m[2] + v.w * m[3]),
+			(v.x * m[4] + v.y * m[5] + v.z * m[6] + v.w * m[7]),
+			(v.x * m[8] + v.y * m[9] + v.z * m[10] + v.w * m[11]), 
+			(v.x * m[12] + v.y * m[13] + v.z * m[14] + v.w * m[15])
+		);
+	}
+	Vector3 MulPoint(const Vector3& v)
+	{
+		return Vector3(
+			(v.x * m[0] + v.y * m[1] + v.z * m[2]) + m[3],
+			(v.x * m[4] + v.y * m[5] + v.z * m[6]) + m[7],
+			(v.x * m[8] + v.y * m[9] + v.z * m[10]) + m[11]
+		);
+	}
+	Vector3 MulVec(const Vector3& v)
+	{
+		return Vector3(
+			(v.x * m[0] + v.y * m[1] + v.z * m[2]),
+			(v.x * m[4] + v.y * m[5] + v.z * m[6]),
+			(v.x * m[8] + v.y * m[9] + v.z * m[10])
+		);
+	}
+
+	Matrix invert()
+	{
+		Matrix inv;
+		inv[0] = m[5] * m[10] * m[15] - m[5] * m[11] * m[14] - m[9] * m[6] * m[15] + m[9] * m[7] * m[14] + m[13] * m[6] * m[11] - m[13] * m[7] * m[10];
+		inv[4] = -m[4] * m[10] * m[15] + m[4] * m[11] * m[14] + m[8] * m[6] * m[15] - m[8] * m[7] * m[14] - m[12] * m[6] * m[11] + m[12] * m[7] * m[10];
+		inv[8] = m[4] * m[9] * m[15] - m[4] * m[11] * m[13] - m[8] * m[5] * m[15] + m[8] * m[7] * m[13] + m[12] * m[5] * m[11] - m[12] * m[7] * m[9];
+		inv[12] = -m[4] * m[9] * m[14] + m[4] * m[10] * m[13] + m[8] * m[5] * m[14] - m[8] * m[6] * m[13] - m[12] * m[5] * m[10] + m[12] * m[6] * m[9];
+		inv[1] = -m[1] * m[10] * m[15] + m[1] * m[11] * m[14] + m[9] * m[2] * m[15] - m[9] * m[3] * m[14] - m[13] * m[2] * m[11] + m[13] * m[3] * m[10];
+		inv[5] = m[0] * m[10] * m[15] - m[0] * m[11] * m[14] - m[8] * m[2] * m[15] + m[8] * m[3] * m[14] + m[12] * m[2] * m[11] - m[12] * m[3] * m[10];
+		inv[9] = -m[0] * m[9] * m[15] + m[0] * m[11] * m[13] + m[8] * m[1] * m[15] - m[8] * m[3] * m[13] - m[12] * m[1] * m[11] + m[12] * m[3] * m[9];
+		inv[13] = m[0] * m[9] * m[14] - m[0] * m[10] * m[13] - m[8] * m[1] * m[14] + m[8] * m[2] * m[13] + m[12] * m[1] * m[10] - m[12] * m[2] * m[9];
+		inv[2] = m[1] * m[6] * m[15] - m[1] * m[7] * m[14] - m[5] * m[2] * m[15] + m[5] * m[3] * m[14] + m[13] * m[2] * m[7] - m[13] * m[3] * m[6];
+		inv[6] = -m[0] * m[6] * m[15] + m[0] * m[7] * m[14] + m[4] * m[2] * m[15] - m[4] * m[3] * m[14] - m[12] * m[2] * m[7] + m[12] * m[3] * m[6];
+		inv[10] = m[0] * m[5] * m[15] - m[0] * m[7] * m[13] - m[4] * m[1] * m[15] + m[4] * m[3] * m[13] + m[12] * m[1] * m[7] - m[12] * m[3] * m[5];
+		inv[14] = -m[0] * m[5] * m[14] + m[0] * m[6] * m[13] + m[4] * m[1] * m[14] - m[4] * m[2] * m[13] - m[12] * m[1] * m[6] + m[12] * m[2] * m[5];
+		inv[3] = -m[1] * m[6] * m[11] + m[1] * m[7] * m[10] + m[5] * m[2] * m[11] - m[5] * m[3] * m[10] - m[9] * m[2] * m[7] + m[9] * m[3] * m[6];
+		inv[7] = m[0] * m[6] * m[11] - m[0] * m[7] * m[10] - m[4] * m[2] * m[11] + m[4] * m[3] * m[10] + m[8] * m[2] * m[7] - m[8] * m[3] * m[6];
+		inv[11] = -m[0] * m[5] * m[11] + m[0] * m[7] * m[9] + m[4] * m[1] * m[11] - m[4] * m[3] * m[9] - m[8] * m[1] * m[7] + m[8] * m[3] * m[5];
+		inv[15] = m[0] * m[5] * m[10] - m[0] * m[6] * m[9] - m[4] * m[1] * m[10] + m[4] * m[2] * m[9] + m[8] * m[1] * m[6] - m[8] * m[2] * m[5];
+		float det = m[0] * inv[0] + m[1] * inv[4] + m[2] * inv[8] + m[3] * inv[12];
+		if (det == 0)
+		{
+			// Handle this case
+		}
+		det = 1.0 / det;
+		for (int i = 0; i < 16; i++)
+		{
+			inv[i] = inv[i] * det;
+		}
+		return inv;
+	}
+
+	void Transpose(Matrix& mat)
+	{
+		a[0][0] = mat.a[0][0];
+		a[0][1] = mat.a[1][0];
+		a[0][2] = mat.a[2][0];
+		a[0][3] = mat.a[3][0];
+
+		a[1][0] = mat.a[0][1];
+		a[1][1] = mat.a[1][1];
+		a[1][2] = mat.a[2][1];
+		a[1][3] = mat.a[3][1];
+
+		a[2][0] = mat.a[0][2];
+		a[2][1] = mat.a[1][2];
+		a[2][2] = mat.a[2][2];
+		a[2][3] = mat.a[3][2];
+
+		a[3][0] = mat.a[0][3];
+		a[3][1] = mat.a[1][3];
+		a[3][2] = mat.a[2][3];
+		a[3][3] = mat.a[3][3];
+	}
+
+	float& operator[](int index)
+	{
+		return m[index];
+	}
+	Matrix operator*(const Matrix& matrix)
+	{
+		return mul(matrix);
+	}
+};
+
+float Dot(Vector3& v1, Vector3& v2)
+{
+	return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
+}
