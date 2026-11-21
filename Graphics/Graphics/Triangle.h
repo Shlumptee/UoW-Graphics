@@ -1,0 +1,104 @@
+#pragma once
+
+#include "Math.h"
+
+#include <cmath>
+#include <iostream>
+
+class Triangle
+{
+public:
+	union
+	{
+		Vector4 v[3];
+		struct
+		{
+			Vector4 v0, v1, v2;
+		};
+	};
+	float width, height;
+
+	Triangle()
+	{
+
+	}
+	Triangle(Vector4 _v0, Vector4 _v1, Vector4 _v2)
+	{
+		v0 = _v0;
+		v1 = _v1;
+		v2 = _v2;
+
+		width = v2.x - v0.x;
+		height = v0.y - v1.y;
+	}
+	Triangle(float _x, float _y, float _width, float _height)
+	{
+		width = _width;
+		height = _height;
+		float halfHeight = _height / 2;
+		float halfWidth = _width / 2;
+
+		v0 = { 0, height, 0.0f, 1.0f };
+		v1 = { halfWidth, 0.0f, 0.0f, 1.0f };
+		v2 = { width, height, 0.0f, 1.0f };
+	}
+	Triangle(float _width, float _height)
+	{
+		width = _width;
+		height = _height;
+		float halfHeight = _height / 2;
+		float halfWidth = _width / 2;
+
+		v0 = { 0, height, 0.0f, 1.0f };
+		v1 = { halfWidth, 0.0f, 0.0f, 1.0f };
+		v2 = { width, height, 0.0f, 1.0f };
+	}
+
+	float Edge(const Vector4& v0, const Vector4& v1, const Vector4& p)
+	{
+		return (((p.x - v0.x) * (v1.y - v0.y)) - ((v1.x - v0.x) * (p.y - v0.y)));
+	}
+
+	void FindBounds(const Vector4& v0, const Vector4& v1, const Vector4& v2, Vector4& tr, Vector4& bl)
+	{
+		// MAKE CALC FUNC FOR WIDTH / HEIGHT??
+		tr.x = std::min(std::max(std::max(v0.x, v1.x), v2.x), width - 1);
+		tr.y = std::min(std::max(std::max(v0.y, v1.y), v2.y), height - 1);
+		bl.x = std::max(std::min(std::min(v0.x, v1.x), v2.x), 0.0f);
+		bl.y = std::max(std::min(std::min(v0.y, v1.y), v2.y), 0.0f);
+	}
+
+	void CalculateBarycentrics(Vector4& p)
+	{
+		float alpha = Edge(v[1], v[2], p);
+		float beta = Edge(v[2], v[0], p);
+		float gamma = Edge(v[0], v[1], p);
+	}
+
+	void Draw(GamesEngineeringBase::Window& canvas)
+	{
+		float projArea = Edge(v[0], v[1], v[2]);
+		float area = 1.0f / projArea;
+		Vector4 tr, bl;
+		FindBounds(v[0], v[1], v[2], tr, bl);
+		for (int y = (int)bl.y; y < (int)tr.y + 1; y++)
+		{
+			for (int x = (int)bl.x; x < (int)tr.x + 1; x++)
+			{
+				Vector4 p(x + 0.5f, y + 0.5f, 0.0f, 1.0f);
+				float alpha = Edge(v[1], v[2], p);
+				float beta = Edge(v[2], v[0], p);
+				float gamma = Edge(v[0], v[1], p);
+
+				alpha *= area;
+				beta *= area;
+				gamma *= area;
+
+				if (alpha > 0 && beta > 0 && gamma > 0)
+				{
+					canvas.draw(300 + x, 300 + y, 255, 0, 0);
+				}
+			}
+		}
+	}
+};

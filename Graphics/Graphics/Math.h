@@ -209,6 +209,11 @@ public:
 			float x, y, z, w;
 		};
 	};
+
+	Vector4 operator/(float w)
+	{
+		return Vector4(x / w, y / w, z / w, 1 / w);
+	}
 };
 
 class Matrix
@@ -233,6 +238,24 @@ public:
 		a[1][1] = 1;
 		a[2][2] = 1;
 		a[3][3] = 1;
+	}
+
+	void Projection(float aspect, float fov, float zNear, float zFar)
+	{
+		memset(m, 0, sizeof(m));
+		a[0][0] = 1 / (aspect * tan(fov / 2));
+		a[1][1] = 1 / tan(fov / 2);
+		a[2][2] = zFar / (zFar - zNear);
+		a[2][3] = (-zFar * zNear) / (zFar - zNear);
+		a[3][2] = 1;
+	}
+
+	Vector4 ToScreen(Vector4& p, float width, float height)
+	{
+		p = Mul(p);
+		p = p / p.w;
+		Vector4 v{ ((p.x + 1) / 2) * width, (1 - (p.y + 1) / 2) * height, p.z, p.w };
+		return v;
 	}
 
 	void Translate(Vector3& v)
