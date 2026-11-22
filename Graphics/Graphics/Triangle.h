@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Math.h"
+#include "Colour.h"
 
 #include <cmath>
 #include <iostream>
@@ -94,11 +95,18 @@ public:
 				beta *= area;
 				gamma *= area;
 
-				if (alpha > 0 && beta > 0 && gamma > 0)
+				if (alpha >= 0 && beta >= 0 && gamma >= 0)
 				{
-					canvas.draw(300 + x, 300 + y, 255, 0, 0);
+					Colour frag = SimpleInterpolateAttribute(Colour(1.0f, 0.0f, 0.0f), Colour(0.0f, 1.0f, 0.0f), Colour(0.0f, 0.0f, 1.0f), alpha, beta, gamma);
+					canvas.draw(300 + x, 300 + y, frag.r * 255, frag.g * 255, frag.b * 255);
 				}
 			}
 		}
+	}
+
+	template <typename T>
+	T SimpleInterpolateAttribute(T a0, T a1, T a2, float alpha, float beta, float gamma)
+	{
+		return (a0 * alpha) + (a1 * beta) + (a2 * gamma);
 	}
 };
