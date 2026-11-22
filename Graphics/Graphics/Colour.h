@@ -17,7 +17,7 @@ public:
 	Colour(float _colour)
 	{
 		r = g = b = _colour;
-		a = 255.0f;
+		a = 0.0f;
 	}
 	Colour(float _r, float _g, float _b, float _a = 0.0f)
 	{

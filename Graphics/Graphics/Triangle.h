@@ -105,7 +105,9 @@ public:
 
 				if (alpha >= 0 && beta >= 0 && gamma >= 0)
 				{
-					Colour frag = SimpleInterpolateAttribute(Colour(1.0f, 0.0f, 0.0f), Colour(0.0f, 1.0f, 0.0f), Colour(0.0f, 0.0f, 1.0f), alpha, beta, gamma);
+					//Colour frag = SimpleInterpolateAttribute(Colour(1.0f, 0.0f, 0.0f), Colour(0.0f, 1.0f, 0.0f), Colour(0.0f, 0.0f, 1.0f), alpha, beta, gamma);
+					float frag_w = (alpha * projected[0].w) + (beta * projected[1].w) + (gamma * projected[2].w);
+					Colour frag = PerspectiveCorrectInterpolationAttribute(Colour(1.0f, 0.0f, 0.0f), Colour(0.0f, 1.0f, 0.0f), Colour(0.0f, 0.0f, 1.0f), projected[0].w, projected[1].w, projected[2].w, alpha, beta, gamma, frag_w);
 					canvas.draw(x, y, frag.r * 255, frag.g * 255, frag.b * 255);
 				}
 			}
@@ -116,5 +118,16 @@ public:
 	T SimpleInterpolateAttribute(T a0, T a1, T a2, float alpha, float beta, float gamma)
 	{
 		return (a0 * alpha) + (a1 * beta) + (a2 * gamma);
+	}
+
+	template <typename T>
+	T PerspectiveCorrectInterpolationAttribute(T a0, T a1, T a2, float v0_w, float v1_w, float v2_w, float alpha, float beta, float gamma, float frag_w)
+	{
+		T attribute[3];
+		attribute[0] = a0 * alpha * v0_w;
+		attribute[1] = a1 * beta * v1_w;
+		attribute[2] = a2 * gamma * v2_w;
+		
+		return ((attribute[0] + attribute[1] + attribute[2]) / frag_w);
 	}
 };
