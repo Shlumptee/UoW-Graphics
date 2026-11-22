@@ -34,7 +34,6 @@ int main()
 	{
 		window.clear();
 
-		std::cout << "Drawing triangle" << std::endl;
 		tri.Draw(window, projection);
 
 		window.present();

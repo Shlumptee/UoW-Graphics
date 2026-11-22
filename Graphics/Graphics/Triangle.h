@@ -78,22 +78,23 @@ public:
 
 	void Draw(GamesEngineeringBase::Window& canvas, Matrix& projection)
 	{
-		v0 = projection.ToScreen(v0, canvas.getWidth(), canvas.getHeight());
-		v1 = projection.ToScreen(v1, canvas.getWidth(), canvas.getHeight());
-		v2 = projection.ToScreen(v2, canvas.getWidth(), canvas.getHeight());
+		Vector4 projected[3];
+		projected[0] = projection.ToScreen(v0, canvas.getWidth(), canvas.getHeight());
+		projected[1] = projection.ToScreen(v1, canvas.getWidth(), canvas.getHeight());
+		projected[2] = projection.ToScreen(v2, canvas.getWidth(), canvas.getHeight());
 
-		float projArea = Edge(v[0], v[1], v[2]);
+		float projArea = Edge(projected[0], projected[1], projected[2]);
 		float area = 1.0f / projArea;
 		Vector4 tr, bl;
-		FindBounds(v[0], v[1], v[2], tr, bl);
+		FindBounds(projected[0], projected[1], projected[2], tr, bl);
 		for (int y = (int)bl.y; y < (int)tr.y + 1; y++)
 		{
 			for (int x = (int)bl.x; x < (int)tr.x + 1; x++)
 			{
 				Vector4 p(x + 0.5f, y + 0.5f, 0.0f, 1.0f);
-				float alpha = Edge(v[1], v[2], p);
-				float beta = Edge(v[2], v[0], p);
-				float gamma = Edge(v[0], v[1], p);
+				float alpha = Edge(projected[1], projected[2], p);
+				float beta = Edge(projected[2], projected[0], p);
+				float gamma = Edge(projected[0], projected[1], p);
 
 				alpha *= area;
 				beta *= area;
@@ -102,7 +103,7 @@ public:
 				if (alpha >= 0 && beta >= 0 && gamma >= 0)
 				{
 					Colour frag = SimpleInterpolateAttribute(Colour(1.0f, 0.0f, 0.0f), Colour(0.0f, 1.0f, 0.0f), Colour(0.0f, 0.0f, 1.0f), alpha, beta, gamma);
-					canvas.draw(x, y, 255, frag.g * 255, frag.b * 255);
+					canvas.draw(x, y, frag.r * 255, frag.g * 255, frag.b * 255);
 				}
 			}
 		}
