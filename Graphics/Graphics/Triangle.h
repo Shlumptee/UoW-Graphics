@@ -76,12 +76,15 @@ public:
 		float gamma = Edge(v[0], v[1], p);
 	}
 
-	void Draw(GamesEngineeringBase::Window& canvas, Matrix& projection)
+	void Draw(GamesEngineeringBase::Window& canvas, Matrix& projection, Matrix& view)
 	{
 		Vector4 projected[3];
-		projected[0] = projection.ToScreen(v0, canvas.getWidth(), canvas.getHeight());
-		projected[1] = projection.ToScreen(v1, canvas.getWidth(), canvas.getHeight());
-		projected[2] = projection.ToScreen(v2, canvas.getWidth(), canvas.getHeight());
+		for (int i = 0; i < 3; i++)
+		{
+			Vector4 viewVert = view.Mul(v[i]);
+
+			projected[i] = projection.ToScreen(viewVert, canvas.getWidth(), canvas.getHeight());
+		}
 
 		float projArea = Edge(projected[0], projected[1], projected[2]);
 		float area = 1.0f / projArea;

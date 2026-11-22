@@ -29,12 +29,13 @@ int main()
 	Triangle tri({ 0.0f, 0.3f, 1.0f, 1.0f }, { 0.3f, -0.3f, 1.0f, 1.0f }, { -0.3f, -0.3f, 1.0f, 1.0f }, window);
 	Matrix projection;
 	projection.Projection(window.getWidth() / window.getHeight(), 45.0f, 0.001f, 10000.0f);
+	Matrix view({ 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, { 0.0f, 1.0f, 0.0f });
 
 	while (isRunning)
 	{
 		window.clear();
 
-		tri.Draw(window, projection);
+		tri.Draw(window, projection, view);
 
 		window.present();
 	}

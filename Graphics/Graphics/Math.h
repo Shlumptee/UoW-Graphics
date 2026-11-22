@@ -187,6 +187,11 @@ public:
 #pragma endregion
 };
 
+float Dot(const Vector3& v1, const Vector3& v2)
+{
+	return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
+}
+
 class Vector4
 {
 public:
@@ -210,6 +215,36 @@ public:
 		};
 	};
 
+	Vector4 operator+(const Vector4& pVec) const
+	{
+		return Vector4(v[0] + pVec.v[0], v[1] + pVec.v[1], v[2] + pVec.v[2], v[3] + pVec.v[3]);
+	}
+	Vector4 operator+(const float val)
+	{
+		return Vector4(v[0] + val, v[1] + val, v[2] + val, v[3]);
+	}
+	Vector4 operator-(const Vector4& pVec) const
+	{
+		return Vector4(v[0] - pVec.v[0], v[1] - pVec.v[1], v[2] - pVec.v[2], v[3] - pVec.v[3]);
+	}
+
+	Vector4 operator-()
+	{
+		return Vector4(-v[0], -v[1], -v[2], -v[3]);
+	}
+
+	Vector4 operator*(const Vector4& pVec)
+	{
+		return Vector4(v[0] * pVec.v[0], v[1] * pVec.v[1], v[2] * pVec.v[2], v[3] * pVec.v[3]);
+	}
+	Vector4 operator*(const float val)
+	{
+		return Vector4(v[0] * val, v[1] * val, v[2] * val, v[3]);
+	}
+	Vector4 operator/(const Vector4& pVec)
+	{
+		return Vector4(v[0] / pVec.v[0], v[1] / pVec.v[1], v[2] / pVec.v[2], v[3] / pVec.v[3]);
+	}
 	Vector4 operator/(float w)
 	{
 		return Vector4(x / w, y / w, z / w, 1.0f / w);
@@ -228,6 +263,14 @@ public:
 	Matrix()
 	{
 		Identity();
+	}
+	Matrix(float _aspect, float _fov, float _zNear, float _zFar)
+	{
+		Projection(_aspect, _fov, _zNear, _zFar);
+	}
+	Matrix(Vector3 _from, Vector3 _to, Vector3 _up)
+	{
+		LookAt(_from, _to, _up);
 	}
 
 	// Change to MemSet (faster)
@@ -248,6 +291,38 @@ public:
 		a[2][2] = zFar / (zFar - zNear);
 		a[2][3] = (-zFar * zNear) / (zFar - zNear);
 		a[3][2] = 1;
+	}
+
+	void LookAt(const Vector3& from, const Vector3& to, const Vector3& up)
+	{
+		Vector3 dir = (to - from).Normalized();
+
+		Vector3 right = Vector3(up.y * dir.z - up.z * dir.y,
+								up.z * dir.x - up.x * dir.z,
+								up.x * dir.y - up.y * dir.x).Normalized();
+
+		Vector3 camUp = Vector3(dir.y * right.z - dir.z * right.y,
+								dir.z * right.x - dir.x * right.z,
+								dir.x * right.y - dir.y * right.x);
+
+		memset(m, 0, sizeof(m));
+
+		a[0][0] = right.x;
+		a[0][1] = right.y;
+		a[0][2] = right.z;
+		a[0][3] = -Dot(from, right);
+
+		a[1][0] = camUp.x;
+		a[1][1] = camUp.y;
+		a[1][2] = camUp.z;
+		a[1][3] = -Dot(from, camUp);
+
+		a[2][0] = dir.x;
+		a[2][1] = dir.y;
+		a[2][2] = dir.z;
+		a[2][3] = -Dot(from, dir);
+
+		a[3][3] = 1.0f;
 	}
 
 	Vector4 ToScreen(Vector4& point, float width, float height)
@@ -405,8 +480,3 @@ public:
 		return mul(matrix);
 	}
 };
-
-float Dot(Vector3& v1, Vector3& v2)
-{
-	return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
-}
