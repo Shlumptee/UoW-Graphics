@@ -212,7 +212,7 @@ public:
 
 	Vector4 operator/(float w)
 	{
-		return Vector4(x / w, y / w, z / w, 1 / w);
+		return Vector4(x / w, y / w, z / w, 1.0f / w);
 	}
 };
 
@@ -250,9 +250,9 @@ public:
 		a[3][2] = 1;
 	}
 
-	Vector4 ToScreen(Vector4& p, float width, float height)
+	Vector4 ToScreen(Vector4& point, float width, float height)
 	{
-		p = Mul(p);
+		Vector4 p = Mul(point);
 		p = p / p.w;
 		Vector4 v{ ((p.x + 1) / 2) * width, (1 - (p.y + 1) / 2) * height, p.z, p.w };
 		return v;

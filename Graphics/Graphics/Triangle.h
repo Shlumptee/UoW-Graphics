@@ -23,14 +23,14 @@ public:
 	{
 
 	}
-	Triangle(Vector4 _v0, Vector4 _v1, Vector4 _v2)
+	Triangle(Vector4 _v0, Vector4 _v1, Vector4 _v2, GamesEngineeringBase::Window& window)
 	{
 		v0 = _v0;
 		v1 = _v1;
 		v2 = _v2;
 
-		width = v2.x - v0.x;
-		height = v0.y - v1.y;
+		width = window.getWidth();
+		height = window.getHeight();
 	}
 	Triangle(float _x, float _y, float _width, float _height)
 	{
@@ -76,8 +76,12 @@ public:
 		float gamma = Edge(v[0], v[1], p);
 	}
 
-	void Draw(GamesEngineeringBase::Window& canvas)
+	void Draw(GamesEngineeringBase::Window& canvas, Matrix& projection)
 	{
+		v0 = projection.ToScreen(v0, canvas.getWidth(), canvas.getHeight());
+		v1 = projection.ToScreen(v1, canvas.getWidth(), canvas.getHeight());
+		v2 = projection.ToScreen(v2, canvas.getWidth(), canvas.getHeight());
+
 		float projArea = Edge(v[0], v[1], v[2]);
 		float area = 1.0f / projArea;
 		Vector4 tr, bl;
@@ -98,7 +102,7 @@ public:
 				if (alpha >= 0 && beta >= 0 && gamma >= 0)
 				{
 					Colour frag = SimpleInterpolateAttribute(Colour(1.0f, 0.0f, 0.0f), Colour(0.0f, 1.0f, 0.0f), Colour(0.0f, 0.0f, 1.0f), alpha, beta, gamma);
-					canvas.draw(300 + x, 300 + y, frag.r * 255, frag.g * 255, frag.b * 255);
+					canvas.draw(x, y, 255, frag.g * 255, frag.b * 255);
 				}
 			}
 		}

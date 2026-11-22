@@ -1,3 +1,5 @@
+#define _USE_MATH_DEFINES
+
 #include "GamesEngineeringBase.h"
 #include "Math.h"
 #include "Triangle.h"
@@ -20,19 +22,20 @@ int main()
 
 	bool isRunning = true;
 	GamesEngineeringBase::Window window;
-	/*Triangle* tri = new Triangle({ 100.0f, 100.0f, 0.0f, 1.0f },
-								{ 400.0f, 600.0f, 0.0f, 1.0f },
-								{ 700.0f, 100.0f, 0.0f, 1.0f });*/
-
-	Triangle* tri = new Triangle(512.0f, 384.0f, 300.0f, 200.0f);
+	//Triangle* tri = new Triangle(512.0f, 384.0f, 300.0f, 200.0f);
 
 	window.create(1024, 768, "Graphics");
+
+	Triangle tri({ 0.0f, 0.3f, 1.0f, 1.0f }, { 0.3f, -0.3f, 1.0f, 1.0f }, { -0.3f, -0.3f, 1.0f, 1.0f }, window);
+	Matrix projection;
+	projection.Projection(window.getWidth() / window.getHeight(), 45.0f, 0.001f, 10000.0f);
 
 	while (isRunning)
 	{
 		window.clear();
 
-		tri->Draw(window);
+		std::cout << "Drawing triangle" << std::endl;
+		tri.Draw(window, projection);
 
 		window.present();
 	}
