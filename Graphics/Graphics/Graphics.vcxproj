@@ -144,6 +144,7 @@
   <ItemGroup>
     <ClInclude Include="Colour.h" />
     <ClInclude Include="GamesEngineeringBase.h" />
+    <ClInclude Include="GEMLoader.h" />
     <ClInclude Include="Math.h" />
     <ClInclude Include="Triangle.h" />
   </ItemGroup>

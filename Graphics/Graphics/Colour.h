@@ -3,12 +3,14 @@
 class Colour
 {
 public:
-	/*union
+	union
 	{
 		float c[4];
-		float r, g, b, a;
-	};*/
-	float r, g, b, a;
+		struct
+		{
+			float r, g, b, a;
+		};
+	};
 
 	Colour()
 	{

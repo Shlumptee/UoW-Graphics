@@ -439,6 +439,7 @@ public:
 		if (det == 0)
 		{
 			// Handle this case
+			return Matrix();
 		}
 		det = 1.0 / det;
 		for (int i = 0; i < 16; i++)

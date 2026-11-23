@@ -76,7 +76,7 @@ public:
 		float gamma = Edge(v[0], v[1], p);
 	}
 
-	void Draw(GamesEngineeringBase::Window& canvas, Matrix& projection, Matrix& view)
+	void Draw(GamesEngineeringBase::Window& canvas, Matrix& projection, Matrix& view, std::vector<float>& depthBuffer)
 	{
 		Vector4 projected[3];
 		for (int i = 0; i < 3; i++)
@@ -105,10 +105,18 @@ public:
 
 				if (alpha >= 0 && beta >= 0 && gamma >= 0)
 				{
-					//Colour frag = SimpleInterpolateAttribute(Colour(1.0f, 0.0f, 0.0f), Colour(0.0f, 1.0f, 0.0f), Colour(0.0f, 0.0f, 1.0f), alpha, beta, gamma);
-					float frag_w = (alpha * projected[0].w) + (beta * projected[1].w) + (gamma * projected[2].w);
-					Colour frag = PerspectiveCorrectInterpolationAttribute(Colour(1.0f, 0.0f, 0.0f), Colour(0.0f, 1.0f, 0.0f), Colour(0.0f, 0.0f, 1.0f), projected[0].w, projected[1].w, projected[2].w, alpha, beta, gamma, frag_w);
-					canvas.draw(x, y, frag.r * 255, frag.g * 255, frag.b * 255);
+					float depth = (alpha * projected[0].z) + (beta * projected[1].z) + (gamma * projected[2].z);
+					int index = x + (y * canvas.getWidth());
+
+					if (depth < depthBuffer[index])
+					{
+						depthBuffer[index] = depth;
+
+						//Colour frag = SimpleInterpolateAttribute(Colour(1.0f, 0.0f, 0.0f), Colour(0.0f, 1.0f, 0.0f), Colour(0.0f, 0.0f, 1.0f), alpha, beta, gamma);
+						float frag_w = (alpha * projected[0].w) + (beta * projected[1].w) + (gamma * projected[2].w);
+						Colour frag = PerspectiveCorrectInterpolationAttribute(Colour(1.0f, 0.0f, 0.0f), Colour(0.0f, 1.0f, 0.0f), Colour(0.0f, 0.0f, 1.0f), projected[0].w, projected[1].w, projected[2].w, alpha, beta, gamma, frag_w);
+						canvas.draw(x, y, frag.r * 255, frag.g * 255, frag.b * 255);
+					}
 				}
 			}
 		}
