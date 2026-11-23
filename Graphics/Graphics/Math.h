@@ -481,3 +481,123 @@ public:
 		return mul(matrix);
 	}
 };
+
+class Quaternion
+{
+public:
+	union
+	{
+		float q[4];
+		struct
+		{
+			float a, b, c, d;
+		};
+	};
+
+	Quaternion()
+	{
+		a = b = c = 0.0f;
+		d = 1.0f;
+	}
+	Quaternion(float _a, float _b, float _c, float _d)
+	{
+		a = _a;
+		b = _b;
+		c = _c;
+		d = _d;
+	}
+	Quaternion(Vector3& vector, float angle)
+	{
+		float s = sinf(angle / 2.0f);
+		Vector3 vectorNormalized = vector.Normalized();
+
+		a = vectorNormalized.x * s;
+		b = vectorNormalized.y * s;
+		c = vectorNormalized.z * s;
+		d = cosf(angle / 2.0f);
+	}
+
+	float MagnitudeSquared() const
+	{
+		return (a * a) + (b * b) + (c * c) + (d * d);
+	}
+
+	float Magnitude() const
+	{
+		return sqrtf(MagnitudeSquared());
+	}
+
+	Matrix ToMatrix() const
+	{
+		float aa = a * a, ab = a * b, ac = a * c;
+		float bb = b * b, bc = b * c, cc = c * c;
+		float da = d * a, db = d * b, dc = d * c;
+
+		Matrix m;
+		m[0] = 1 - 2 * (bb + cc);
+		m[1] = 2 * (ab - dc);
+		m[2] = 2 * (ac + db);
+		m[3] = 0;
+		m[4] = 2 * (ab + dc);
+		m[5] = 1 - 2 * (aa + cc);
+		m[6] = 2 * (bc - da);
+		m[7] = 0;
+		m[8] = 2 * (ac - db);
+		m[9] = 2 * (bc + da);
+		m[10] = 1 - 2 * (aa + bb);
+		m[11] = 0;
+		m[12] = 0;
+		m[13] = 0;
+		m[14] = 0;
+		m[15] = 1;
+
+		return m;
+	}
+
+	float Dot(const Quaternion& quaternion) const
+	{
+		return d * quaternion.d + a * quaternion.a + b * quaternion.b + c * quaternion.c;
+	}
+
+	Quaternion operator+(const Quaternion& quaternion) const
+	{
+		return Quaternion(a + quaternion.a, b + quaternion.b, c + quaternion.c, d + quaternion.d);
+	}
+	Quaternion operator-(const Quaternion& quaternion) const
+	{
+		return Quaternion(a - quaternion.a, b - quaternion.b, c - quaternion.c, d - quaternion.d);
+	}
+	Quaternion operator*(const Quaternion& quaternion) const
+	{
+		return Quaternion(
+			a * quaternion.d + d * quaternion.a + b * quaternion.c - c * quaternion.b,
+			b * quaternion.d + d * quaternion.b + c * quaternion.a - a * quaternion.c,
+			c * quaternion.d + d * quaternion.c + a * quaternion.b - b * quaternion.a,
+			d * quaternion.d - a * quaternion.a - b * quaternion.b - c * quaternion.c);
+	}
+	Quaternion operator*(float value) const
+	{
+		return Quaternion(a * value, b * value, c * value, d * value);
+	}
+};
+
+float Dot(const Quaternion& a, const Quaternion& b)
+{
+	return a.a * b.a + a.b * b.b + a.c * b.c + a.d * b.d;
+}
+
+Quaternion Slerp(Quaternion from, Quaternion to, float time)
+{
+	float dot = Dot(from, to);
+
+	if (dot < 0.0f)
+	{
+		to = to * -1.0f;
+		dot = -dot;
+	}
+
+	float angle = cosf(dot);
+	float sin = sinf(angle);
+
+	return from * (sinf(angle * (1 - time)) / sin) + to * (sinf(angle * time) / sin);
+}
