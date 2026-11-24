@@ -265,6 +265,10 @@ public:
 
 	void FinishFrame()
 	{
-		// Add here
+		unsigned int frameIndex = swapchain->GetCurrentBackBufferIndex();
+		Barrier::Add(backbuffers[frameIndex], D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT, GetCommandList());
+		RunCommandList();
+		graphicsQueueFence[frameIndex].Signal(graphicsQueue);
+		swapchain->Present(1, 0);
 	}
 };
