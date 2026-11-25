@@ -69,7 +69,7 @@ public:
 						v1.v[0] * v[1] - v1.v[1] * v[0]);
 	}
 
-	Vector3 Max(const Vector3& v1, const Vector3& v2)
+	/*Vector3 Max(const Vector3& v1, const Vector3& v2)
 	{
 		return Vector3(std::max(v1.v[0], v2.v[0]),
 						std::max(v1.v[1], v2.v[1]),
@@ -88,7 +88,7 @@ public:
 	float Min() const
 	{
 		return std::min(x, std::min(y, z));
-	}
+	}*/
 
 #pragma region Vector3 Operators
 

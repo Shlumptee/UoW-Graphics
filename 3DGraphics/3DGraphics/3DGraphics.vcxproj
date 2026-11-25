@@ -143,6 +143,7 @@
     <ClInclude Include="Core.h" />
     <ClInclude Include="GEMLoader.h" />
     <ClInclude Include="Math.h" />
+    <ClInclude Include="PSOManager.h" />
     <ClInclude Include="Triangle.h" />
     <ClInclude Include="Window.h" />
   </ItemGroup>
@@ -150,6 +151,10 @@
     <ClCompile Include="Core.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="Window.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="Fragment.txt" />
+    <Text Include="Vertex.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
