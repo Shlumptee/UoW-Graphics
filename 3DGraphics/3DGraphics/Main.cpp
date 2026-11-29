@@ -9,6 +9,18 @@
 #include <sstream>
 #include <fstream>
 
+struct alignas (16) ConstantBuffer1
+{
+	float time;
+};
+
+struct alignas (16) ConstantBuffer2
+{
+	float time;
+	float padding[3];
+	Vector4 lights[4];
+};
+
 class Shader
 {
 public:
@@ -16,6 +28,12 @@ public:
 	ID3DBlob* pixelShader;
 	PSOManager psos;
 	ScreenSpaceTriangle prim;
+	ConstantBuffer constantBuffer;
+
+	Shader(Core* core)
+	{
+		constantBuffer.init(core, 1, 1);
+	}
 
 	std::string ReadShader(std::string filename)
 	{
@@ -50,36 +68,45 @@ public:
 		psos.createPSO(core, "Triangle", vertexShader, pixelShader, prim.inputLayoutDesc);
 	}
 
-	void draw(Core* core)
+	void draw(Core* core, ConstantBuffer2* cb)
 	{
 		core->beginRenderPass();
+		constantBuffer.update(cb, sizeof(ConstantBuffer2), core->frameIndex());
+		core->GetCommandList()->SetGraphicsRootConstantBufferView(1, constantBuffer.getGPUAddress(core->frameIndex()));
 		psos.bind(core, "Triangle");
 		prim.draw(core);
 	}
 };
 
-struct alignas (16) ConstantBuffer
-{
-	float time;
-};
-
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nCmdShow)
 {
+	int WIDTH = 1024;
+	int HEIGHT = 768;
+	float dt = 0.0f;
 	Window window;
-	window.Create(1024, 768, "Window");
+	window.Create(WIDTH, HEIGHT, "Window");
 	Core core;
-	core.Init(window.hwnd, 1024, 768);
-	Shader shader;
+	core.Init(window.hwnd, WIDTH, HEIGHT);
+	Shader shader(&core);
 	shader.Compile(&core, shader.ReadShader("./Vertex.txt"), shader.ReadShader("./Fragment.txt"));
 
-	ConstantBuffer constBufferCPU;
+	ConstantBuffer1 constBufferCPU;
+	constBufferCPU.time = 0;
+	ConstantBuffer2 constBufferCPU2;
 	constBufferCPU.time = 0;
 	GamesEngineeringBase::Timer timer;
 
 	while (true)
 	{
-		float dt = timer.dt();
-		constBufferCPU.time += dt;
+		dt = timer.dt();
+		//constBufferCPU.time += dt;
+
+		constBufferCPU2.time += dt;
+		for (int i = 0; i < 4; i++)
+		{
+			float angle = constBufferCPU2.time + (i * M_PI / 2.0f);
+			constBufferCPU2.lights[i] = Vector4(WIDTH / 2.0f + (cosf(angle) * (WIDTH * 0.3f)), HEIGHT / 2.0f + (sinf(angle) * (HEIGHT * 0.3f)), 0, 0);
+		}
 
 		core.BeginFrame();
 		window.ProcessMessages();
@@ -88,7 +115,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 			break;
 		}
 
-		shader.draw(&core);
+		shader.draw(&core, &constBufferCPU2);
 		core.FinishFrame();
 	}
 
