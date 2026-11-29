@@ -21,6 +21,13 @@ struct alignas (16) ConstantBuffer2
 	Vector4 lights[4];
 };
 
+struct ConstantBufferVariable
+{
+	unsigned int offset;
+	unsigned int size;
+};
+
+
 class Shader
 {
 public:
@@ -32,7 +39,7 @@ public:
 
 	Shader(Core* core)
 	{
-		constantBuffer.init(core, 1, 1);
+		constantBuffer.init(core, sizeof(ConstantBuffer2), 2);
 	}
 
 	std::string ReadShader(std::string filename)
@@ -91,9 +98,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	shader.Compile(&core, shader.ReadShader("./Vertex.txt"), shader.ReadShader("./Fragment.txt"));
 
 	ConstantBuffer1 constBufferCPU;
-	constBufferCPU.time = 0;
-	ConstantBuffer2 constBufferCPU2;
-	constBufferCPU.time = 0;
+	constBufferCPU.time = 0.0f;
+	ConstantBuffer2 constBufferCPU2{};
+	constBufferCPU.time = 0.0f;
 	GamesEngineeringBase::Timer timer;
 
 	while (true)

@@ -88,6 +88,11 @@ public:
 
 	void Init(HWND hwnd, int _width, int _height)
 	{
+		ID3D12Debug1* debug;
+		D3D12GetDebugInterface(IID_PPV_ARGS(&debug));
+		debug->EnableDebugLayer();
+		debug->Release();
+
 		IDXGIAdapter1* adapterf;
 		std::vector<IDXGIAdapter1*> adapters;
 		IDXGIFactory6* factory = NULL;
