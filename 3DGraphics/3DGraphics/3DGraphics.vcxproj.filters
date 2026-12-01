@@ -39,6 +39,12 @@
     <ClInclude Include="GamesEngineeringBase.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Mesh.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Plane.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Main.cpp">
@@ -58,5 +64,7 @@
     <Text Include="Fragment.txt">
       <Filter>Source Files</Filter>
     </Text>
+    <Text Include="StaticMeshVertex.txt" />
+    <Text Include="StaticMeshPixel.txt" />
   </ItemGroup>
 </Project>

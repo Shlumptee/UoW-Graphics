@@ -144,6 +144,8 @@
     <ClInclude Include="GamesEngineeringBase.h" />
     <ClInclude Include="GEMLoader.h" />
     <ClInclude Include="Math.h" />
+    <ClInclude Include="Mesh.h" />
+    <ClInclude Include="Plane.h" />
     <ClInclude Include="PSOManager.h" />
     <ClInclude Include="Triangle.h" />
     <ClInclude Include="Window.h" />
@@ -155,6 +157,8 @@
   </ItemGroup>
   <ItemGroup>
     <Text Include="Fragment.txt" />
+    <Text Include="StaticMeshPixel.txt" />
+    <Text Include="StaticMeshVertex.txt" />
     <Text Include="Vertex.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
