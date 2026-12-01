@@ -8,6 +8,9 @@
 #include "Triangle.h"
 #include "GamesEngineeringBase.h"
 #include "Plane.h"
+#include "Cube.h"
+#include "Sphere.h"
+#include "StaticMesh.h"
 
 #include <cmath>
 #include <sstream>
@@ -96,7 +99,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	//Shader shader(&core);
 	//shader.Compile(&core, shader.ReadShader("./Vertex.txt"), shader.ReadShader("./Fragment.txt"));
 
-	Matrix projection(WIDTH / HEIGHT, 45.0f * (M_PI / 180.0f), 0.001f, 10000.0f);
+	Matrix projection((float)WIDTH / (float)HEIGHT, 45.0f * (M_PI / 180.0f), 0.001f, 10000.0f);
 
 	Vector3 from(0.0f, 0.0f, 0.0f);
 	Vector3 to(0.0f, 0.0f, 0.0f);
@@ -105,6 +108,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 
 	PlaneMesh plane;
 	plane.Compile(&core, plane.ReadShader("./StaticMeshVertex.txt"), plane.ReadShader("./StaticMeshPixel.txt"));
+	//SphereMesh cube;
+	//cube.Compile(&core, cube.ReadShader("./StaticMeshVertex.txt"), cube.ReadShader("./StaticMeshPixel.txt"), 10, 20, 1.0f);
+	StaticMesh staticMesh;
+	staticMesh.Compile(&core, staticMesh.ReadShader("./StaticMeshVertex.txt"), staticMesh.ReadShader("./StaticMeshPixel.txt"), "./Assets/Models/Bunny.gem");
 
 	ConstantBuffer1 constBufferCPU;
 	constBufferCPU.time = 0.0f;
@@ -127,10 +134,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		}
 
 		time += dt;
-		//Vector3 from = Vector3(11 * cos(time), 5, 11 * sinf(time));
-		view.LookAt(from, Vector3(0, 1, 0), Vector3(0, 1, 0));
+		Vector3 from = Vector3(11 * cos(time), 5, 11 * sinf(time));
+		view.LookAt(from, to, up);
 
-		Matrix vp = view * projection;
+		Matrix vp = projection * view;
 
 		core.BeginFrame();
 		window.ProcessMessages();
@@ -140,7 +147,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		}
 
 		//shader.draw(&core, &constBufferCPU2);
-		//plane.draw(&core, &vp);
+		plane.draw(&core, &vp);
+		//cube.draw(&core, &vp);
+		staticMesh.draw(&core, &vp);
 		core.FinishFrame();
 	}
 

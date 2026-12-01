@@ -232,14 +232,14 @@ public:
 		//device->CreateRootSignature(0, serialized->GetBufferPointer(), serialized->GetBufferSize(), IID_PPV_ARGS(&rootSignature));
 		//serialized->Release();
 
-		std::vector <D3D12_ROOT_PARAMETER > parameters;
+		std::vector <D3D12_ROOT_PARAMETER> parameters{};
 		D3D12_ROOT_PARAMETER rootParameterCBVS;
 		rootParameterCBVS.ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
 		rootParameterCBVS.Descriptor.ShaderRegister = 0; // Register(b0)
 		rootParameterCBVS.Descriptor.RegisterSpace = 0;
 		rootParameterCBVS.ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
 		parameters.push_back(rootParameterCBVS);
-		D3D12_ROOT_PARAMETER rootParameterCBPS;
+		D3D12_ROOT_PARAMETER rootParameterCBPS{};
 		rootParameterCBPS.ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
 		rootParameterCBPS.Descriptor.ShaderRegister = 0; // Register(b0)
 		rootParameterCBPS.Descriptor.RegisterSpace = 0;
@@ -344,9 +344,9 @@ public:
 		device -> CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &bufferDesc,
 			D3D12_RESOURCE_STATE_GENERIC_READ, NULL, IID_PPV_ARGS(&uploadBuffer));
 		void* mappeddata = NULL;
-		uploadBuffer -> Map(0, NULL, &mappeddata);
+		uploadBuffer->Map(0, NULL, &mappeddata);
 		memcpy(mappeddata, data, size);
-		uploadBuffer -> Unmap(0, NULL);
+		uploadBuffer->Unmap(0, NULL);
 		ResetCommandList();
 
 		if (texFootprint != NULL)
@@ -359,11 +359,11 @@ public:
 			dst.pResource = dstResource;
 			dst.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
 			dst.SubresourceIndex = 0;
-			GetCommandList() -> CopyTextureRegion(&dst, 0, 0, 0, &src, NULL);
+			GetCommandList()->CopyTextureRegion(&dst, 0, 0, 0, &src, NULL);
 		}
 		else
 		{
-			GetCommandList() -> CopyBufferRegion(dstResource, 0, uploadBuffer, 0, size);
+			GetCommandList()->CopyBufferRegion(dstResource, 0, uploadBuffer, 0, size);
 		}
 
 		Barrier::Add(dstResource, D3D12_RESOURCE_STATE_COPY_DEST, targetState, GetCommandList());
@@ -396,6 +396,7 @@ public:
 	void init(Core* core, unsigned int sizeInBytes, unsigned int _maxDrawCalls = 1024)
 	{
 		cbSizeInBytes = (sizeInBytes + 255) & ~255;
+		maxDrawCalls = _maxDrawCalls;
 		unsigned int cbSizeInBytesAligned = cbSizeInBytes * maxDrawCalls;
 		numInstances = _maxDrawCalls;
 		offsetIndex = 0;

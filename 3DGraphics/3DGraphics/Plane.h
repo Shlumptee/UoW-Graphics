@@ -35,6 +35,7 @@ public:
 
 	void Init(Core* core)
 	{
+		planeWorld.Identity();
 		std::vector <STATIC_VERTEX > vertices;
 		vertices.push_back(addVertex(Vector3(-15, 0, -15), Vector3(0, 1, 0), 0, 0));
 		vertices.push_back(addVertex(Vector3(15, 0, -15), Vector3(0, 1, 0), 1, 0));
@@ -79,12 +80,12 @@ public:
 		ReflectShader(core, pixelShader, psConstantBuffers);
 
 		Init(core);
-		psos.createPSO(core, "Triangle", vertexShader, pixelShader, mesh.inputLayoutDesc);
+		psos.createPSO(core, "Plane", vertexShader, pixelShader, mesh.inputLayoutDesc);
 	}
 
 	void ReflectShader(Core* core, ID3DBlob* shader, std::vector<ConstantBuffer>& constantBuffers)
 	{
-		ID3D12ShaderReflection* reflection;
+		ID3D12ShaderReflection* reflection = nullptr;
 		D3DReflect(shader->GetBufferPointer(), shader->GetBufferSize(), IID_PPV_ARGS(&reflection));
 		D3D12_SHADER_DESC desc;
 		reflection->GetDesc(&desc);
@@ -96,6 +97,7 @@ public:
 			D3D12_SHADER_BUFFER_DESC cbDesc;
 			constantBuffer->GetDesc(&cbDesc);
 			buffer.name = cbDesc.Name;
+			buffer.init(core, cbDesc.Size);
 			unsigned int totalSize = 0;
 			for (int j = 0; j < cbDesc.Variables; j++)
 			{
@@ -108,17 +110,23 @@ public:
 				buffer.constantBufferData.insert({ vDesc.Name , bufferVariable });
 				totalSize += bufferVariable.size;
 			}
+
+			constantBuffers.push_back(buffer);
 		}
 	}
 
 	void draw(Core* core, Matrix* VP)
 	{
 		core->beginRenderPass();
-		constantBuffer.update("W", &planeWorld);
-		constantBuffer.update("VP", &VP);
+
+		for (int i = 0; i < vsConstantBuffers.size(); i++)
+		{
+			vsConstantBuffers[i].update("W", &planeWorld);
+			vsConstantBuffers[i].update("VP", VP);
+		}
 
 		apply(core);
-		psos.bind(core, "Triangle");
+		psos.bind(core, "Plane");
 		mesh.draw(core);
 	}
 
