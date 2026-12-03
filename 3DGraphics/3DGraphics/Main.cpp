@@ -134,6 +134,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		}
 
 		time += dt;
+		camera.HandleInput(window, dt);
 		camera.Update(time);
 
 		core.BeginFrame();

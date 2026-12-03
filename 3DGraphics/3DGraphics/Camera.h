@@ -2,6 +2,7 @@
 #define _USE_MATH_DEFINES
 
 #include "Math.h"
+#include "Window.h"
 
 #include <cmath>
 
@@ -21,6 +22,15 @@ public:
 	float zNear;
 	float zFar;
 
+	int moveSpeed = 5;
+	float mouseSensitivity = 0.1f;
+
+	float yaw = 0.0f;
+	float pitch = 0.0f;
+	int lastMouseX = 0;
+	int lastMouseY = 0;
+	bool isFirstMouseMovement = true;
+
 	void Init(float _aspectRatio)
 	{
 		position = Vector3(0.0f, 0.0f, 0.0f);
@@ -35,10 +45,70 @@ public:
 		projection.Projection(aspectRatio, fov * (M_PI / 180.0f), zNear, zFar);
 	}
 
+	void HandleInput(Window& window, float deltaTime)
+	{
+		if (isFirstMouseMovement)
+		{
+			lastMouseX = window.mousex;
+			lastMouseY = window.mousey;
+			isFirstMouseMovement = false;
+		}
+
+		int deltaX = window.mousex - lastMouseX;
+		int deltaY = window.mousey - lastMouseY;
+
+		lastMouseX = window.mousex;
+		lastMouseY = window.mousey;
+
+		yaw += deltaX * mouseSensitivity;
+		pitch -= deltaY * mouseSensitivity;
+
+		if (pitch > 90.0f)
+		{
+			pitch = 90.0f;
+		}
+
+		if (pitch < -90.0f)
+		{
+			pitch = -90.0f;
+		}
+
+		float yawRadians = yaw * (3.14159265f / 180.0f);
+		float pitchRadians = pitch * (3.14159265f / 180.0f);
+
+		to.x = cosf(pitchRadians) * sinf(yawRadians);
+		to.y = sinf(pitchRadians);
+		to.z = cosf(pitchRadians) * cosf(yawRadians);
+
+		to = to.Normalized();
+
+		Vector3 right = up.Cross(to).Normalized();
+
+		if (window.keys['W'])
+		{
+			position += to * (moveSpeed * deltaTime);
+		}
+
+		if (window.keys['S'])
+		{
+			position -= to * (moveSpeed * deltaTime);
+		}
+
+		if (window.keys['A'])
+		{
+			position += right * (moveSpeed * deltaTime);
+		}
+
+		if (window.keys['D'])
+		{
+			position -= right * (moveSpeed * deltaTime);
+		}
+	}
+
 	void Update(float deltaTime)
 	{
-		position = Vector3(11 * cosf(deltaTime), 5, 11 * sinf(deltaTime));
-		view.LookAt(position, /*position + */ to, up);
+		//position = Vector3(11 * cosf(deltaTime), 5, 11 * sinf(deltaTime));
+		view.LookAt(position, position + to, up);
 
 		viewProjection = projection * view;
 	}
