@@ -150,6 +150,8 @@
     <ClInclude Include="PSOManager.h" />
     <ClInclude Include="Sphere.h" />
     <ClInclude Include="StaticMesh.h" />
+    <ClInclude Include="stb_image.h" />
+    <ClInclude Include="Texture.h" />
     <ClInclude Include="Triangle.h" />
     <ClInclude Include="Window.h" />
   </ItemGroup>
@@ -162,6 +164,7 @@
     <Text Include="Fragment.txt" />
     <Text Include="StaticMeshPixel.txt" />
     <Text Include="StaticMeshVertex.txt" />
+    <Text Include="TestPixel.txt" />
     <Text Include="Vertex.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

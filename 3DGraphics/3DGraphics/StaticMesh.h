@@ -2,6 +2,7 @@
 
 #include "Mesh.h"
 #include "GEMLoader.h"
+#include "Texture.h"
 #include <iostream>
 #include <sstream>
 #include <fstream>
@@ -20,6 +21,11 @@ public:
 
 	Matrix planeWorld;
 
+	std::map<std::string, int> textureBindPoints;
+	std::vector <std::string> textureFilenames;
+
+	TextureManager* textures;
+
 	STATIC_VERTEX addVertex(Vector3 p, Vector3 n, float tu, float tv)
 	{
 		STATIC_VERTEX v;
@@ -34,8 +40,10 @@ public:
 	{
 	}
 
-	void Init(Core* core, std::string filename)
+	void Init(Core* core, std::string filename, TextureManager* _textures)
 	{
+		textures = _textures;
+
 		planeWorld.Identity();
 		GEMLoader::GEMModelLoader loader;
 		std::vector <GEMLoader::GEMMesh> gemmeshes;
@@ -50,10 +58,13 @@ public:
 				memcpy(&v, &gemmeshes[i].verticesStatic[j], sizeof(STATIC_VERTEX));
 				vertices.push_back(v);
 			}
+			textureFilenames.push_back("./Assets/" + gemmeshes[i].material.find("albedo").getValue());
+			textures->Load(core, "./Assets/" + gemmeshes[i].material.find("albedo").getValue());
+			// Load texture with filename: gemmeshes [ i ]. material.find ("albedo"). getValue ()
 			mesh->init(core, vertices, gemmeshes[i].indices);
 			meshes.push_back(mesh);
 		}
-		Vector3 v = Vector3(10.0f, 10.0f, 10.0f);
+		Vector3 v = Vector3(-0.99f, -0.99f, -0.99f);
 		planeWorld.Scale(v);
 	}
 
@@ -65,7 +76,7 @@ public:
 		return buffer.str();
 	}
 
-	void Compile(Core* core, std::string vertexShaderStr, std::string pixelShaderStr, std::string filename)
+	void Compile(Core* core, std::string vertexShaderStr, std::string pixelShaderStr, std::string filename, TextureManager* _textures)
 	{
 		ID3DBlob* status;
 		HRESULT hr = D3DCompile(vertexShaderStr.c_str(), strlen(vertexShaderStr.c_str()), NULL,
@@ -89,7 +100,7 @@ public:
 		ReflectShader(core, vertexShader, vsConstantBuffers);
 		ReflectShader(core, pixelShader, psConstantBuffers);
 
-		Init(core, filename);
+		Init(core, filename, _textures);
 		psos.createPSO(core, "StaticMesh", vertexShader, pixelShader, meshes[0]->inputLayoutDesc);
 	}
 
@@ -123,9 +134,19 @@ public:
 
 			constantBuffers.push_back(buffer);
 		}
+
+		for (int i = 0; i < desc.BoundResources; i++)
+		{
+			D3D12_SHADER_INPUT_BIND_DESC bindDesc;
+			reflection->GetResourceBindingDesc(i, &bindDesc);
+			if (bindDesc.Type == D3D_SIT_TEXTURE)
+			{
+				textureBindPoints.insert({ bindDesc.Name , bindDesc.BindPoint });
+			}
+		}
 	}
 
-	void draw(Core* core, Matrix* VP)
+	void draw(Core* core, Matrix* VP, TextureManager* textures)
 	{
 		core->beginRenderPass();
 
@@ -140,6 +161,7 @@ public:
 
 		for (int i = 0; i < meshes.size(); i++)
 		{
+			updateTexturePS(core, "tex", textures->Find(textureFilenames[i]));
 			meshes[i]->draw(core);
 		}
 
@@ -157,5 +179,13 @@ public:
 			core->GetCommandList()->SetGraphicsRootConstantBufferView(1, psConstantBuffers[i].getGPUAddress());
 			psConstantBuffers[i].next();
 		}
+	}
+
+	void updateTexturePS(Core* core, std::string name, int heapOffset)
+	{
+		UINT bindPoint = textureBindPoints[name];
+		D3D12_GPU_DESCRIPTOR_HANDLE handle = core->srvHeap.gpuHandle;
+		handle.ptr = handle.ptr + (UINT64)(heapOffset - bindPoint) * (UINT64)core->srvHeap.incrementSize;
+		core->GetCommandList()->SetGraphicsRootDescriptorTable(2, handle);
 	}
 };

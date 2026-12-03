@@ -11,6 +11,7 @@
 #include "Cube.h"
 #include "Sphere.h"
 #include "StaticMesh.h"
+#include "Texture.h"
 
 #include <cmath>
 #include <sstream>
@@ -106,12 +107,15 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	Vector3 up(0.0f, 1.0f, 0.0f);
 	Matrix view(from, to, up);
 
+	TextureManager textureManager;
+	//textureManager.Load(&core, "./Assets/Models/Textures1_alb.png");
+
 	PlaneMesh plane;
-	plane.Compile(&core, plane.ReadShader("./StaticMeshVertex.txt"), plane.ReadShader("./StaticMeshPixel.txt"));
+	plane.Compile(&core, plane.ReadShader("./StaticMeshVertex.txt"), plane.ReadShader("./TestPixel.txt"));
 	//SphereMesh cube;
 	//cube.Compile(&core, cube.ReadShader("./StaticMeshVertex.txt"), cube.ReadShader("./StaticMeshPixel.txt"), 10, 20, 1.0f);
 	StaticMesh staticMesh;
-	staticMesh.Compile(&core, staticMesh.ReadShader("./StaticMeshVertex.txt"), staticMesh.ReadShader("./StaticMeshPixel.txt"), "./Assets/Models/Bunny.gem");
+	staticMesh.Compile(&core, staticMesh.ReadShader("./StaticMeshVertex.txt"), staticMesh.ReadShader("./StaticMeshPixel.txt"), "./Assets/Models/acacia_003.gem", &textureManager);
 
 	ConstantBuffer1 constBufferCPU;
 	constBufferCPU.time = 0.0f;
@@ -149,7 +153,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		//shader.draw(&core, &constBufferCPU2);
 		plane.draw(&core, &vp);
 		//cube.draw(&core, &vp);
-		staticMesh.draw(&core, &vp);
+		staticMesh.draw(&core, &vp, &textureManager);
 		core.FinishFrame();
 	}
 
