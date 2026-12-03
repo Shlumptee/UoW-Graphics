@@ -42,7 +42,7 @@ public:
 		zNear = 0.001f;
 		zFar = 10000.0f;
 
-		projection.Projection(aspectRatio, fov * (M_PI / 180.0f), zNear, zFar);
+		projection.Projection(aspectRatio, DegreesToRadians(fov), zNear, zFar);
 	}
 
 	void HandleInput(Window& window, float deltaTime)
@@ -73,8 +73,8 @@ public:
 			pitch = -90.0f;
 		}
 
-		float yawRadians = yaw * (3.14159265f / 180.0f);
-		float pitchRadians = pitch * (3.14159265f / 180.0f);
+		float yawRadians = DegreesToRadians(yaw);
+		float pitchRadians = DegreesToRadians(pitch);
 
 		to.x = cosf(pitchRadians) * sinf(yawRadians);
 		to.y = sinf(pitchRadians);
@@ -111,5 +111,11 @@ public:
 		view.LookAt(position, position + to, up);
 
 		viewProjection = projection * view;
+	}
+
+private:
+	float DegreesToRadians(float degrees)
+	{
+		return degrees * (M_PI / 180.0f);
 	}
 };
