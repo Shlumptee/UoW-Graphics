@@ -51,15 +51,24 @@ public:
 		for (int i = 0; i < gemmeshes.size(); i++)
 		{
 			VertexLayoutClass* mesh = new VertexLayoutClass();
-			std::vector <STATIC_VERTEX > vertices;
+			std::vector<STATIC_VERTEX> vertices;
 			for (int j = 0; j < gemmeshes[i].verticesStatic.size(); j++)
 			{
 				STATIC_VERTEX v;
 				memcpy(&v, &gemmeshes[i].verticesStatic[j], sizeof(STATIC_VERTEX));
 				vertices.push_back(v);
 			}
+			// For now putting the animated vertices in the same buffer as static vertices, but this will need to be changed soon
+			for (int j = 0; j < gemmeshes[i].verticesAnimated.size(); j++)
+			{
+				STATIC_VERTEX v;
+				memcpy(&v, &gemmeshes[i].verticesAnimated[j], sizeof(STATIC_VERTEX));
+				vertices.push_back(v);
+			}
 			textureFilenames.push_back("./Assets/" + gemmeshes[i].material.find("albedo").getValue());
 			textures->Load(core, "./Assets/" + gemmeshes[i].material.find("albedo").getValue());
+			textureFilenames.push_back("./Assets/" + gemmeshes[i].material.find("nh").getValue());
+			textures->Load(core, "./Assets/" + gemmeshes[i].material.find("nh").getValue());
 			// Load texture with filename: gemmeshes [ i ]. material.find ("albedo"). getValue ()
 			mesh->init(core, vertices, gemmeshes[i].indices);
 			meshes.push_back(mesh);
@@ -161,7 +170,8 @@ public:
 
 		for (int i = 0; i < meshes.size(); i++)
 		{
-			updateTexturePS(core, "tex", textures->Find(textureFilenames[i]));
+			updateTexturePS(core, "tex", 2, textures->Find(textureFilenames[i]));
+			updateTexturePS(core, "normalMap", 3, textures->Find(textureFilenames[i + 1]));
 			meshes[i]->draw(core);
 		}
 
@@ -181,11 +191,11 @@ public:
 		}
 	}
 
-	void updateTexturePS(Core* core, std::string name, int heapOffset)
+	void updateTexturePS(Core* core, std::string name, int RootIndex, int heapOffset)
 	{
 		UINT bindPoint = textureBindPoints[name];
 		D3D12_GPU_DESCRIPTOR_HANDLE handle = core->srvHeap.gpuHandle;
 		handle.ptr = handle.ptr + (UINT64)(heapOffset - bindPoint) * (UINT64)core->srvHeap.incrementSize;
-		core->GetCommandList()->SetGraphicsRootDescriptorTable(2, handle);
+		core->GetCommandList()->SetGraphicsRootDescriptorTable(RootIndex, handle);
 	}
 };

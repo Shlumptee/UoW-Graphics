@@ -1,10 +1,11 @@
 Texture2D tex : register(t0);
+Texture2D normalMap : register(t1);
 SamplerState samplerLinear : register(s0);
 struct PS_INPUT
 {
 	float4 Pos : SV_POSITION;
 	float3 Normal : NORMAL;
-	float3 Tangent : TANGENT;
+	float4 Tangent : TANGENT;
 	float2 TexCoords : TEXCOORD;
 };
 float4 PS(PS_INPUT input) : SV_Target0
@@ -14,5 +15,29 @@ float4 PS(PS_INPUT input) : SV_Target0
 	{
 		discard;
 	}
-	return float4(colour.rgb, 1.0);
+
+	float3 normal = normalMap.Sample(samplerLinear, input.TexCoords).rgb;
+	float3 normalTangentSpace = normalize(normal * 2.0 - 1.0);
+
+	// Transform normal from tangent space to world space
+	// Normal
+	float3 N = normalize(input.Normal);
+	// Tangent
+	float3 T = normalize(input.Tangent.xyz - dot(input.Tangent.xyz, N) * N);
+	// Bitangent
+	float3 B = normalize(cross(N, T)) * input.Tangent.w;
+
+	float3x3 TBN = float3x3(T, B, N);
+	float3 normalWorldSpace = mul(normalTangentSpace, TBN);
+
+	// Make a light direction + colour and calculate lighting
+	float3 lightDir = float3(0.4, 0.8, 0.3);
+	float3 lightColour = float3(1.0, 0.5, 0.5);
+
+	float NDotL = max(0.0, dot(normalize(normalWorldSpace), normalize(lightDir)));
+	// Need to increase ambient lighting for some reason, otherwise model is dark and menacing - not sure if I did something wrong in calculating here??
+    float3 lighting = 0.2 + NDotL * lightColour;
+
+	//return float4(colour.rgb, 1.0);
+	return float4(colour.rgb * lighting, 1.0);
 }

@@ -283,18 +283,29 @@ public:
 
 		srvHeap.init(device, 16384);
 
-		D3D12_DESCRIPTOR_RANGE srvRange = {};
-		srvRange.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
-		srvRange.NumDescriptors = 8; // number of SRVs (t0 –t7)
-		srvRange.BaseShaderRegister = 0; // starting at t0
-		srvRange.RegisterSpace = 0;
-		srvRange.OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+		D3D12_DESCRIPTOR_RANGE srvRange[2] = {};
+		srvRange[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+		srvRange[0].NumDescriptors = 8; // number of SRVs (t0 – t7)
+		srvRange[0].BaseShaderRegister = 0; // starting at t0
+		srvRange[0].RegisterSpace = 0;
+		srvRange[0].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+		srvRange[1].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+		srvRange[1].NumDescriptors = 8; // number of SRVs (t8 – t15)
+		srvRange[1].BaseShaderRegister = 8; // starting at t8
+		srvRange[1].RegisterSpace = 0;
+		srvRange[1].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
 		D3D12_ROOT_PARAMETER rootParameterTex;
 		rootParameterTex.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
 		rootParameterTex.DescriptorTable.NumDescriptorRanges = 1;
-		rootParameterTex.DescriptorTable.pDescriptorRanges = &srvRange;
+		rootParameterTex.DescriptorTable.pDescriptorRanges = &srvRange[0];
 		rootParameterTex.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+		D3D12_ROOT_PARAMETER rootParameterNormal = {};
+		rootParameterNormal.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
+		rootParameterNormal.DescriptorTable.NumDescriptorRanges = 1;
+		rootParameterNormal.DescriptorTable.pDescriptorRanges = &srvRange[1];
+		rootParameterNormal.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 		parameters.push_back(rootParameterTex);
+		parameters.push_back(rootParameterNormal);
 
 		D3D12_STATIC_SAMPLER_DESC staticSampler = {};
 		staticSampler.Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;

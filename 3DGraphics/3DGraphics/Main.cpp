@@ -111,7 +111,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	//SphereMesh cube;
 	//cube.Compile(&core, cube.ReadShader("./StaticMeshVertex.txt"), cube.ReadShader("./StaticMeshPixel.txt"), 10, 20, 1.0f);
 	StaticMesh staticMesh;
-	staticMesh.Compile(&core, staticMesh.ReadShader("./StaticMeshVertex.txt"), staticMesh.ReadShader("./StaticMeshPixel.txt"), "./Assets/Models/acacia_003.gem", &textureManager);
+	staticMesh.Compile(&core, staticMesh.ReadShader("./StaticMeshVertex.txt"), staticMesh.ReadShader("./StaticMeshPixel.txt"), "./Assets/Models/TRex.gem", &textureManager);
 
 	ConstantBuffer1 constBufferCPU;
 	constBufferCPU.time = 0.0f;

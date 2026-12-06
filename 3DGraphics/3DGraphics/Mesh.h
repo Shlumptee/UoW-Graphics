@@ -39,10 +39,11 @@ public:
 		return desc;
 	}
 
-	void init(Core* core, std::vector <STATIC_VERTEX> vertices, std::vector <unsigned int> indices)
+	void init(Core* core, std::vector<STATIC_VERTEX> vertices, std::vector<unsigned int> indices)
 	{
-		Init(core, &vertices[0], sizeof(STATIC_VERTEX), vertices.size(), &indices[0], indices.size());
 		inputLayoutDesc = getStaticLayout();
+
+		Init(core, &vertices[0], sizeof(STATIC_VERTEX), vertices.size(), &indices[0], indices.size());
 	}
 
 	void Init(Core* core, void* vertices, int vertexSizeInBytes, int numVertices, unsigned int* indices, int numIndices)
