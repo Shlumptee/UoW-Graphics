@@ -31,4 +31,9 @@ public:
 		mousex = x;
 		mousey = y;
 	}
+
+	void LockCursor();
+
+private:
+	bool isCursorLocked = false;
 };

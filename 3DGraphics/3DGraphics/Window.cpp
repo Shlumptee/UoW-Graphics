@@ -93,3 +93,24 @@ void Window::Create(int winWidth, int winHeight, const std::string winName)
 	hwnd = CreateWindowEx(WS_EX_APPWINDOW, wName.c_str(), wName.c_str(), style, window_x, window_y, width, height, NULL, NULL, hInstance, this);
 	window = this;
 }
+
+void Window::LockCursor()
+{
+	if (!isCursorLocked)
+	{
+		RECT rect;
+		GetClientRect(hwnd, &rect);
+		MapWindowPoints(hwnd, NULL, (POINT*)&rect, 2);
+		ClipCursor(&rect);
+		isCursorLocked = true;
+
+		while (ShowCursor(FALSE) >= 0);
+	}
+	else
+	{
+		ClipCursor(NULL);
+		isCursorLocked = false;
+
+		while (ShowCursor(TRUE) < 0);
+	}
+}

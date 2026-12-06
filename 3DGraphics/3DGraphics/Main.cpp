@@ -96,6 +96,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	float dt = 0.0f;
 	Window window;
 	window.Create(WIDTH, HEIGHT, "Window");
+	window.LockCursor();
 	Core core;
 	core.Init(window.hwnd, WIDTH, HEIGHT);
 	//Shader shader(&core);
