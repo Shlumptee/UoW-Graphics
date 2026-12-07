@@ -17,6 +17,8 @@ public:
 	bool keys[256];
 	int mousex;
 	int mousey;
+	float mouseDeltaX;
+	float mouseDeltaY;
 	bool mouseButtons[3];
 
 	Window()
@@ -33,6 +35,16 @@ public:
 	}
 
 	void LockCursor();
+	void UpdateCursorLock();
+
+	float GetMouseDeltaX()
+	{
+		return mouseDeltaX;
+	}
+	float GetMouseDeltaY()
+	{
+		return mouseDeltaY;
+	}
 
 private:
 	bool isCursorLocked = false;

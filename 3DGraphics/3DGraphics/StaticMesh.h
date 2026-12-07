@@ -3,6 +3,7 @@
 #include "Mesh.h"
 #include "GEMLoader.h"
 #include "Texture.h"
+#include "ShaderManager.h"
 #include <iostream>
 #include <sstream>
 #include <fstream>
@@ -85,26 +86,10 @@ public:
 		return buffer.str();
 	}
 
-	void Compile(Core* core, std::string vertexShaderStr, std::string pixelShaderStr, std::string filename, TextureManager* _textures)
+	void Compile(Core* core, std::string vertexShaderStr, std::string pixelShaderStr, std::string filename, TextureManager* _textures, ShaderManager* _shaders)
 	{
-		ID3DBlob* status;
-		HRESULT hr = D3DCompile(vertexShaderStr.c_str(), strlen(vertexShaderStr.c_str()), NULL,
-			NULL, NULL, "VS", "vs_5_0", 0, 0, &vertexShader, &status);
-
-		if (FAILED(hr))
-		{
-			MessageBoxA(NULL, (char*)status->GetBufferPointer(), "Vertex compilation failed", 0);
-			exit(0);
-		}
-
-		hr = D3DCompile(pixelShaderStr.c_str(), strlen(pixelShaderStr.c_str()), NULL, NULL,
-			NULL, "PS", "ps_5_0", 0, 0, &pixelShader, &status);
-
-		if (FAILED(hr))
-		{
-			MessageBoxA(NULL, (char*)status->GetBufferPointer(), "Pixel compilation failed", 0);
-			exit(0);
-		}
+		vertexShader = _shaders->Load(core, vertexShaderStr, "VS", "vs_5_0");
+		pixelShader = _shaders->Load(core, pixelShaderStr, "PS", "ps_5_0");
 
 		ReflectShader(core, vertexShader, vsConstantBuffers);
 		ReflectShader(core, pixelShader, psConstantBuffers);
@@ -197,5 +182,20 @@ public:
 		D3D12_GPU_DESCRIPTOR_HANDLE handle = core->srvHeap.gpuHandle;
 		handle.ptr = handle.ptr + (UINT64)(heapOffset - bindPoint) * (UINT64)core->srvHeap.incrementSize;
 		core->GetCommandList()->SetGraphicsRootDescriptorTable(RootIndex, handle);
+	}
+
+	void SetScale(Vector3 scale)
+	{
+		planeWorld.Scale(scale);
+	}
+	void SetPosition(Vector3 position)
+	{
+		planeWorld.Translate(position);
+	}
+	void SetRotation(Vector3 rotation)
+	{
+		planeWorld.RotateX(rotation.x);
+		planeWorld.RotateY(rotation.y);
+		planeWorld.RotateZ(rotation.z);
 	}
 };

@@ -57,6 +57,11 @@ LRESULT CALLBACK WinProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 
 void Window::ProcessMessages()
 {
+	mouseDeltaX = 0.0f;
+	mouseDeltaY = 0.0f;
+
+	UpdateCursorLock();
+
 	MSG msg;
 	ZeroMemory(&msg, sizeof(MSG));
 	while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
@@ -112,5 +117,33 @@ void Window::LockCursor()
 		isCursorLocked = false;
 
 		while (ShowCursor(TRUE) < 0);
+	}
+}
+
+void Window::UpdateCursorLock()
+{
+	if (isCursorLocked)
+	{
+		POINT cursorPos;
+		GetCursorPos(&cursorPos);
+		RECT rect;
+		GetClientRect(hwnd, &rect);
+		MapWindowPoints(hwnd, NULL, (POINT*)&rect, 2);
+		if (cursorPos.x < rect.left || cursorPos.x > rect.right || cursorPos.y < rect.top || cursorPos.y > rect.bottom)
+		{
+			int centerX = (rect.left + rect.right) / 2;
+			int centerY = (rect.top + rect.bottom) / 2;
+			SetCursorPos(centerX, centerY);
+			mouseDeltaX = 0.0f;
+			mouseDeltaY = 0.0f;
+		}
+		else
+		{
+			int centerX = (rect.left + rect.right) / 2;
+			int centerY = (rect.top + rect.bottom) / 2;
+			mouseDeltaX = static_cast<float>(cursorPos.x - centerX);
+			mouseDeltaY = static_cast<float>(cursorPos.y - centerY);
+			SetCursorPos(centerX, centerY);
+		}
 	}
 }

@@ -105,6 +105,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	camera.Init((float)WIDTH / (float)HEIGHT);
 
 	TextureManager textureManager;
+	ShaderManager shaderManager;
 	//textureManager.Load(&core, "./Assets/Models/Textures1_alb.png");
 
 	PlaneMesh plane;
@@ -112,7 +113,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	//SphereMesh cube;
 	//cube.Compile(&core, cube.ReadShader("./StaticMeshVertex.txt"), cube.ReadShader("./StaticMeshPixel.txt"), 10, 20, 1.0f);
 	StaticMesh staticMesh;
-	staticMesh.Compile(&core, staticMesh.ReadShader("./StaticMeshVertex.txt"), staticMesh.ReadShader("./StaticMeshPixel.txt"), "./Assets/Models/TRex.gem", &textureManager);
+	staticMesh.Compile(&core, staticMesh.ReadShader("./StaticMeshVertex.txt"), staticMesh.ReadShader("./StaticMeshPixel.txt"), "./Assets/Models/TRex.gem", &textureManager, &shaderManager);
+	StaticMesh rockMesh;
+	rockMesh.Compile(&core, rockMesh.ReadShader("./StaticMeshVertex.txt"), rockMesh.ReadShader("./StaticMeshPixel.txt"), "./Assets/Models/rock_007.gem", &textureManager, &shaderManager);
 
 	ConstantBuffer1 constBufferCPU;
 	constBufferCPU.time = 0.0f;
@@ -149,6 +152,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		plane.draw(&core, &camera.viewProjection);
 		//cube.draw(&core, &vp);
 		staticMesh.draw(&core, &camera.viewProjection, &textureManager);
+		rockMesh.draw(&core, &camera.viewProjection, &textureManager);
 		core.FinishFrame();
 	}
 

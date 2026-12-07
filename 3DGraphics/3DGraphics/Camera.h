@@ -49,26 +49,26 @@ public:
 	{
 		if (isFirstMouseMovement)
 		{
-			lastMouseX = window.mousex;
-			lastMouseY = window.mousey;
+			lastMouseX = window.GetMouseDeltaX();
+			lastMouseY = window.GetMouseDeltaY();
 			isFirstMouseMovement = false;
 		}
 
-		int deltaX = window.mousex - lastMouseX;
-		int deltaY = window.mousey - lastMouseY;
+		int deltaX = window.GetMouseDeltaX() - lastMouseX;
+		int deltaY = window.GetMouseDeltaY() - lastMouseY;
 
-		lastMouseX = window.mousex;
-		lastMouseY = window.mousey;
+		lastMouseX = window.GetMouseDeltaX();
+		lastMouseY = window.GetMouseDeltaY();
 
-		yaw += deltaX * mouseSensitivity;
-		pitch -= deltaY * mouseSensitivity;
+		yaw += lastMouseX * mouseSensitivity;
+		pitch -= lastMouseY * mouseSensitivity;
 
 		if (pitch > 90.0f)
 		{
 			pitch = 90.0f;
 		}
 
-		if (pitch < -90.0f)
+		if (pitch <= -90.0f)
 		{
 			pitch = -90.0f;
 		}
