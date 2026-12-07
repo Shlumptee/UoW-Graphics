@@ -88,5 +88,6 @@
     <Text Include="StaticMeshVertex.txt" />
     <Text Include="StaticMeshPixel.txt" />
     <Text Include="TestPixel.txt" />
+    <Text Include="UnlitMeshPixel.txt" />
   </ItemGroup>
 </Project>

@@ -113,9 +113,16 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	//SphereMesh cube;
 	//cube.Compile(&core, cube.ReadShader("./StaticMeshVertex.txt"), cube.ReadShader("./StaticMeshPixel.txt"), 10, 20, 1.0f);
 	StaticMesh staticMesh;
-	staticMesh.Compile(&core, staticMesh.ReadShader("./StaticMeshVertex.txt"), staticMesh.ReadShader("./StaticMeshPixel.txt"), "./Assets/Models/TRex.gem", &textureManager, &shaderManager);
+	staticMesh.Compile(&core, "./StaticMeshVertex.txt", "./StaticMeshPixel.txt", "./Assets/Models/TRex.gem", &textureManager, &shaderManager);
+	staticMesh.planeWorld.Scale(Vector3(0.01f, 0.01f, 0.01f));
 	StaticMesh rockMesh;
-	rockMesh.Compile(&core, rockMesh.ReadShader("./StaticMeshVertex.txt"), rockMesh.ReadShader("./StaticMeshPixel.txt"), "./Assets/Models/rock_007.gem", &textureManager, &shaderManager);
+	rockMesh.Compile(&core, "./StaticMeshVertex.txt", "./UnlitMeshPixel.txt", "./Assets/Models/rock_007.gem", &textureManager, &shaderManager);
+	rockMesh.planeWorld.Translate(Vector3(0.0f, 0.0f, 10.0f));
+	rockMesh.planeWorld.Scale(Vector3(0.005f, 0.005f, 0.005f));
+	StaticMesh containerMesh;
+	containerMesh.Compile(&core, "./StaticMeshVertex.txt", "./StaticMeshPixel.txt", "./Assets/Models/Containers.gem", &textureManager, &shaderManager);
+	containerMesh.planeWorld.Translate(Vector3(20.0f, 0.0f, 0.0f));
+	containerMesh.planeWorld.Scale(Vector3(0.01f, 0.01f, 0.01f));
 
 	ConstantBuffer1 constBufferCPU;
 	constBufferCPU.time = 0.0f;
@@ -153,6 +160,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		//cube.draw(&core, &vp);
 		staticMesh.draw(&core, &camera.viewProjection, &textureManager);
 		rockMesh.draw(&core, &camera.viewProjection, &textureManager);
+		containerMesh.draw(&core, &camera.viewProjection, &textureManager);
 		core.FinishFrame();
 	}
 

@@ -333,7 +333,7 @@ public:
 		return v;
 	}
 
-	void Translate(Vector3& v)
+	void Translate(const Vector3& v)
 	{
 		m[3] += v.x;
 		m[7] += v.y;
@@ -362,11 +362,11 @@ public:
 		m[5] += cos(angle);
 	}
 
-	void Scale(Vector3& v)
+	void Scale(const Vector3& v)
 	{
-		m[0] += v.x;
-		m[5] += v.y;
-		m[10] += v.z;
+		m[0] = v.x;
+		m[5] = v.y;
+		m[10] = v.z;
 	}
 
 	Matrix mul(const Matrix& matrix) const

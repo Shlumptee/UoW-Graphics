@@ -167,6 +167,7 @@
     <Text Include="StaticMeshPixel.txt" />
     <Text Include="StaticMeshVertex.txt" />
     <Text Include="TestPixel.txt" />
+    <Text Include="UnlitMeshPixel.txt" />
     <Text Include="Vertex.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

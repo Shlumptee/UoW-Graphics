@@ -74,8 +74,6 @@ public:
 			mesh->init(core, vertices, gemmeshes[i].indices);
 			meshes.push_back(mesh);
 		}
-		Vector3 v = Vector3(-0.99f, -0.99f, -0.99f);
-		planeWorld.Scale(v);
 	}
 
 	std::string ReadShader(std::string filename)

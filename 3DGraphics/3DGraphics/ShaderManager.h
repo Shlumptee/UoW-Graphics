@@ -4,6 +4,8 @@
 
 #include <map>
 #include <iostream>
+#include <sstream>
+#include <fstream>
 
 class ShaderManager
 {
@@ -19,7 +21,8 @@ public:
 		}
 		ID3DBlob* shaderBlob;
 		ID3DBlob* errorBlob;
-		HRESULT hr = D3DCompile(filename.c_str(), strlen(filename.c_str()), NULL,
+		std::string shaderSource = ReadShader(filename);
+		HRESULT hr = D3DCompile(shaderSource.c_str(), shaderSource.length(), NULL,
 			NULL, NULL, entryPoint.c_str(), shaderModel.c_str(), 0, 0, &shaderBlob, &errorBlob);
 		if (FAILED(hr))
 		{
@@ -38,5 +41,11 @@ public:
 		return shaderBlob;
 	}
 
-
+	std::string ReadShader(std::string filename)
+	{
+		std::ifstream file(filename);
+		std::stringstream buffer;
+		buffer << file.rdbuf();
+		return buffer.str();
+	}
 };
