@@ -13,6 +13,7 @@
 #include "StaticMesh.h"
 #include "Texture.h"
 #include "Camera.h"
+#include "AnimatedMesh.h"
 
 #include <cmath>
 #include <sstream>
@@ -112,9 +113,12 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	plane.Compile(&core, plane.ReadShader("./StaticMeshVertex.txt"), plane.ReadShader("./TestPixel.txt"));
 	//SphereMesh cube;
 	//cube.Compile(&core, cube.ReadShader("./StaticMeshVertex.txt"), cube.ReadShader("./StaticMeshPixel.txt"), 10, 20, 1.0f);
-	StaticMesh staticMesh;
+	/*StaticMesh staticMesh;
 	staticMesh.Compile(&core, "./StaticMeshVertex.txt", "./StaticMeshPixel.txt", "./Assets/Models/TRex.gem", &textureManager, &shaderManager);
-	staticMesh.planeWorld.Scale(Vector3(0.01f, 0.01f, 0.01f));
+	staticMesh.planeWorld.Scale(Vector3(0.01f, 0.01f, 0.01f));*/
+	AnimatedMesh tRex;
+	tRex.Compile(&core, "./AnimatedMeshVertex.txt", "./StaticMeshPixel.txt", "./Assets/Models/TRex.gem", &textureManager, &shaderManager);
+	tRex.planeWorld.Scale(Vector3(0.01f, 0.01f, 0.01f));
 	StaticMesh rockMesh;
 	rockMesh.Compile(&core, "./StaticMeshVertex.txt", "./UnlitMeshPixel.txt", "./Assets/Models/rock_007.gem", &textureManager, &shaderManager);
 	rockMesh.planeWorld.Translate(Vector3(0.0f, 0.0f, 10.0f));
@@ -148,6 +152,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		camera.HandleInput(window, dt);
 		camera.Update(time);
 
+		tRex.Update(dt);
+
 		core.BeginFrame();
 		window.ProcessMessages();
 		if (window.keys[VK_ESCAPE] == 1)
@@ -158,7 +164,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		//shader.draw(&core, &constBufferCPU2);
 		plane.draw(&core, &camera.viewProjection);
 		//cube.draw(&core, &vp);
-		staticMesh.draw(&core, &camera.viewProjection, &textureManager);
+		tRex.draw(&core, &camera.viewProjection, &textureManager);
 		rockMesh.draw(&core, &camera.viewProjection, &textureManager);
 		containerMesh.draw(&core, &camera.viewProjection, &textureManager);
 		core.FinishFrame();
