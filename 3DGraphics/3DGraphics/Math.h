@@ -596,8 +596,23 @@ Quaternion Slerp(Quaternion from, Quaternion to, float time)
 		dot = -dot;
 	}
 
+	dot = max(-1.0f, min(1.0f, dot));
+	if (dot > 0.9995f)
+	{
+		Quaternion result = from * (1.0f - time) + to * time;
+
+		float length = result.Magnitude();
+
+		if (length > 0.0f)
+		{
+			result = result * (1.0f / length);
+		}
+
+		return result;
+	}
+
 	float angle = cosf(dot);
 	float sin = sinf(angle);
 
-	return from * (sinf(angle * (1 - time)) / sin) + to * (sinf(angle * time) / sin);
+	return from * (sinf(angle * (1.0f - time)) / sin) + to * (sinf(angle * time) / sin);
 }

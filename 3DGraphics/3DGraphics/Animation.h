@@ -119,12 +119,12 @@ class AnimationInstance
 public:
 	Animation* animation;
 	std::string currentAnimation = "";
-	float t;
+	float t = 0.0f;
 	Matrix matrices[256];
 
 	void resetAnimationTime()
 	{
-		t = 0;
+		t = 0.0f;
 	}
 	bool animationFinished()
 	{
@@ -138,19 +138,20 @@ public:
 	void Init(Animation* _animation, std::string name)
 	{
 		animation = _animation;
-		currentAnimation = name.c_str();
+		currentAnimation = name;
+		t = 0.0f;
 	}
 
 	void update(std::string name, float dt)
 	{
-		if (name.c_str() == currentAnimation)
+		if (name == currentAnimation)
 		{
 			t += dt;
 		}
 		else
 		{
-			currentAnimation = name.c_str();
-			t = 0;
+			currentAnimation = name;
+			t = 0.0f;
 		}
 		// Loops animation
 		if (animationFinished() == true) { resetAnimationTime(); }
