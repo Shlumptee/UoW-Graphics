@@ -125,8 +125,12 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	rockMesh.planeWorld.Scale(Vector3(0.005f, 0.005f, 0.005f));
 	StaticMesh containerMesh;
 	containerMesh.Compile(&core, "./StaticMeshVertex.txt", "./StaticMeshPixel.txt", "./Assets/Models/Containers.gem", &textureManager, &shaderManager);
-	containerMesh.planeWorld.Translate(Vector3(20.0f, 0.0f, 0.0f));
+	containerMesh.planeWorld.Translate(Vector3(10.0f, 0.0f, -9.0f));
 	containerMesh.planeWorld.Scale(Vector3(0.01f, 0.01f, 0.01f));
+	StaticMesh treeMesh;
+	treeMesh.Compile(&core, "./SineMeshVertex.txt", "./StaticMeshPixel.txt", "./Assets/Models/maple.gem", &textureManager, &shaderManager);
+	treeMesh.planeWorld.Translate(Vector3(-10.0f, 0.0f, 8.0f));
+	treeMesh.planeWorld.Scale(Vector3(0.01f, 0.01f, 0.01f));
 
 	ConstantBuffer1 constBufferCPU;
 	constBufferCPU.time = 0.0f;
@@ -153,6 +157,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		camera.Update(time);
 
 		tRex.Update(dt);
+		treeMesh.Update(dt);
 
 		core.BeginFrame();
 		window.ProcessMessages();
@@ -171,6 +176,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		tRex.draw(&core, &camera.viewProjection, &textureManager);
 		rockMesh.draw(&core, &camera.viewProjection, &textureManager);
 		containerMesh.draw(&core, &camera.viewProjection, &textureManager);
+		treeMesh.draw(&core, &camera.viewProjection, &textureManager);
 		core.FinishFrame();
 	}
 

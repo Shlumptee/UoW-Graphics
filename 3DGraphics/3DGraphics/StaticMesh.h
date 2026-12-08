@@ -27,6 +27,8 @@ public:
 
 	TextureManager* textures;
 
+	float time = 0.0f;
+
 	STATIC_VERTEX addVertex(Vector3 p, Vector3 n, float tu, float tv)
 	{
 		STATIC_VERTEX v;
@@ -82,6 +84,11 @@ public:
 		std::stringstream buffer;
 		buffer << file.rdbuf();
 		return buffer.str();
+	}
+
+	void Update(float dt)
+	{
+		time += dt;
 	}
 
 	void Compile(Core* core, std::string vertexShaderStr, std::string pixelShaderStr, std::string filename, TextureManager* _textures, ShaderManager* _shaders)
@@ -146,6 +153,7 @@ public:
 		{
 			vsConstantBuffers[i].update("W", &planeWorld);
 			vsConstantBuffers[i].update("VP", VP);
+			vsConstantBuffers[i].update("t", &time);
 		}
 
 		apply(core);

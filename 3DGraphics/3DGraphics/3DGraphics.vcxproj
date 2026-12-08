@@ -168,6 +168,7 @@
     <Text Include="AnimatedMeshPixel.txt" />
     <Text Include="AnimatedMeshVertex.txt" />
     <Text Include="Fragment.txt" />
+    <Text Include="SineMeshVertex.txt" />
     <Text Include="StaticMeshPixel.txt" />
     <Text Include="StaticMeshVertex.txt" />
     <Text Include="TestPixel.txt" />

@@ -66,6 +66,12 @@
     <ClInclude Include="ShaderManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="AnimatedMesh.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Main.cpp">
@@ -89,5 +95,8 @@
     <Text Include="StaticMeshPixel.txt" />
     <Text Include="TestPixel.txt" />
     <Text Include="UnlitMeshPixel.txt" />
+    <Text Include="AnimatedMeshPixel.txt" />
+    <Text Include="AnimatedMeshVertex.txt" />
+    <Text Include="SineMeshVertex.txt" />
   </ItemGroup>
 </Project>
