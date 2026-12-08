@@ -173,9 +173,9 @@ public:
 		}
 	}
 
-	void Update(float dt)
+	void Update(float dt, std::string name)
 	{
-		instance.update("Run", dt);
+		instance.update(name, dt);
 	}
 
 	void draw(Core* core, Matrix* VP, TextureManager* textures)

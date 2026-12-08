@@ -156,7 +156,14 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		camera.HandleInput(window, dt);
 		camera.Update(time);
 
-		tRex.Update(dt);
+		if ((tRex.planeWorld.GetTranslation() - camera.position).Length() >= 8.0f)
+		{
+			tRex.Update(dt, "Run");
+		}
+		else
+		{
+			tRex.Update(dt, "Idle");
+		}
 		treeMesh.Update(dt);
 
 		core.BeginFrame();

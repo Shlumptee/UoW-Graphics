@@ -22,7 +22,7 @@ struct PS_INPUT
 PS_INPUT VS( VS_INPUT input ) {
 	PS_INPUT output;
 	float sine = sin(2.0 * t) * 0.5;
-	float sineFactor = max(0.0, (input.Pos.y * 0.1) - 10);
+	float sineFactor = max(0.0, (input.Pos.y * 0.1) - 15);
 	input.Pos.x += sine * sineFactor;
 	output.Pos = mul ( input .Pos , W);
 	output.Pos = mul(output.Pos, VP);

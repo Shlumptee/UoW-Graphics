@@ -340,6 +340,11 @@ public:
 		m[11] += v.z;
 	}
 
+	Vector3 GetTranslation()
+	{
+		return Vector3(m[3], m[7], m[11]);
+	}
+
 	void RotateX(float angle)
 	{
 		m[5] += cos(angle);
