@@ -65,12 +65,12 @@ public:
 
 		if (pitch > 90.0f)
 		{
-			pitch = 90.0f;
+			pitch = 89.9f;
 		}
 
 		if (pitch <= -90.0f)
 		{
-			pitch = -90.0f;
+			pitch = -89.9f;
 		}
 
 		float yawRadians = DegreesToRadians(yaw);

@@ -160,6 +160,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		{
 			break;
 		}
+		if (window.keys[VK_TAB] == 1)
+		{
+			window.LockCursor();
+		}
 
 		//shader.draw(&core, &constBufferCPU2);
 		plane.draw(&core, &camera.viewProjection);

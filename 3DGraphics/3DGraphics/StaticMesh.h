@@ -153,8 +153,8 @@ public:
 
 		for (int i = 0; i < meshes.size(); i++)
 		{
-			updateTexturePS(core, "tex", 2, textures->Find(textureFilenames[i]));
-			updateTexturePS(core, "normalMap", 3, textures->Find(textureFilenames[i + 1]));
+			updateTexturePS(core, "tex", 2, textures->Find(textureFilenames[i * 2]));
+			updateTexturePS(core, "normalMap", 3, textures->Find(textureFilenames[i * 2 + 1]));
 			meshes[i]->draw(core);
 		}
 
