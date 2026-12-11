@@ -14,6 +14,7 @@
 #include "Texture.h"
 #include "Camera.h"
 #include "AnimatedMesh.h"
+#include "Skybox.h"
 
 #include <cmath>
 #include <sstream>
@@ -131,6 +132,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	treeMesh.Compile(&core, "./SineMeshVertex.txt", "./StaticMeshPixel.txt", "./Assets/Models/maple.gem", &textureManager, &shaderManager);
 	treeMesh.planeWorld.Translate(Vector3(-10.0f, 0.0f, 8.0f));
 	treeMesh.planeWorld.Scale(Vector3(0.01f, 0.01f, 0.01f));
+	SkyboxMesh skybox;
+	skybox.Compile(&core, "./StaticMeshVertex.txt", "./UnlitMeshPixel.txt", "./Assets/Models/cube.gem", &textureManager, &shaderManager);
+	skybox.SetPosition(Vector3(0.0f, 0.0f, 0.0f));
+	skybox.SetScale(Vector3(100.0f, 100.0f, 100.0f));
 
 	ConstantBuffer1 constBufferCPU;
 	constBufferCPU.time = 0.0f;
@@ -184,6 +189,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		rockMesh.draw(&core, &camera.viewProjection, &textureManager);
 		containerMesh.draw(&core, &camera.viewProjection, &textureManager);
 		treeMesh.draw(&core, &camera.viewProjection, &textureManager);
+		skybox.draw(&core, camera, &textureManager);
 		core.FinishFrame();
 	}
 

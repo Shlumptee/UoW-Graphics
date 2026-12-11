@@ -23,6 +23,11 @@ struct ANIMATED_VERTEX
 	float boneWeights[4];
 };
 
+struct SKYBOX_VERTEX
+{
+	Vector3 pos;
+};
+
 class VertexLayoutClass
 {
 public:
@@ -70,6 +75,16 @@ public:
 		return desc;
 	}
 
+	static const D3D12_INPUT_LAYOUT_DESC& GetSkyboxLayout()
+	{
+		static const D3D12_INPUT_ELEMENT_DESC inputLayoutSkybox[] = {
+			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT , 0, D3D12_APPEND_ALIGNED_ELEMENT ,
+		D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA , 0 },
+		};
+		static const D3D12_INPUT_LAYOUT_DESC desc = { inputLayoutSkybox , 1};
+		return desc;
+	}
+
 	void init(Core* core, std::vector<STATIC_VERTEX> vertices, std::vector<unsigned int> indices)
 	{
 		inputLayoutDesc = getStaticLayout();
@@ -80,6 +95,12 @@ public:
 	{
 		inputLayoutDesc = getAnimatedLayout();
 		Init(core, &vertices[0], sizeof(ANIMATED_VERTEX), vertices.size(), &indices[0], indices.size());
+	}
+	void init(Core* core, std::vector<SKYBOX_VERTEX> vertices, std::vector<unsigned int> indices)
+	{
+		inputLayoutDesc = GetSkyboxLayout();
+
+		Init(core, &vertices[0], sizeof(SKYBOX_VERTEX), vertices.size(), &indices[0], indices.size());
 	}
 	void Init(Core* core, void* vertices, int vertexSizeInBytes, int numVertices, unsigned int* indices, int numIndices)
 	{
