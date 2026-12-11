@@ -101,5 +101,6 @@
     <Text Include="AnimatedMeshPixel.txt" />
     <Text Include="AnimatedMeshVertex.txt" />
     <Text Include="SineMeshVertex.txt" />
+    <Text Include="SineMeshVertexInstanced.txt" />
   </ItemGroup>
 </Project>

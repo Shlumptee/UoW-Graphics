@@ -14,11 +14,13 @@ public:
 	std::vector <VertexLayoutClass *> meshes;
 	ID3DBlob* vertexShader;
 	ID3DBlob* pixelShader;
+	ID3DBlob* vertexShaderInstanced = nullptr;
 	PSOManager psos;
 	ConstantBuffer constantBuffer;
 
 	std::vector<ConstantBuffer> vsConstantBuffers;
 	std::vector<ConstantBuffer> psConstantBuffers;
+	std::vector<ConstantBuffer> vsConstantBuffersInstanced;
 
 	Matrix planeWorld;
 
@@ -26,6 +28,11 @@ public:
 	std::vector <std::string> textureFilenames;
 
 	TextureManager* textures;
+
+	ID3D12Resource* instanceBuffer = nullptr;
+	D3D12_VERTEX_BUFFER_VIEW instanceView = {};
+	std::vector<INSTANCE> instances;
+	unsigned int instanceCount = 0;
 
 	float time = 0.0f;
 
@@ -78,6 +85,42 @@ public:
 		}
 	}
 
+	// Init instanced mesh with a vector of instances
+	void Init(Core* core, std::vector<INSTANCE>& newInstances)
+	{
+		// Set the instance buffer with the new instances
+		instanceCount = newInstances.size();
+		instances.resize(instanceCount);
+		for (int i = 0; i < instanceCount; i++)
+		{
+			instances[i].w = newInstances[i].w;
+		}
+		unsigned int bufferSize = instanceCount * sizeof(INSTANCE);
+
+		// Create the instance buffer
+		D3D12_HEAP_PROPERTIES heapprops = {};
+		heapprops.Type = D3D12_HEAP_TYPE_DEFAULT;
+		heapprops.CreationNodeMask = 1;
+		heapprops.VisibleNodeMask = 1;
+
+		D3D12_RESOURCE_DESC vbDesc = {};
+		vbDesc.Width = bufferSize;
+		vbDesc.Height = 1;
+		vbDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
+		vbDesc.DepthOrArraySize = 1;
+		vbDesc.MipLevels = 1;
+		vbDesc.SampleDesc.Count = 1;
+		vbDesc.SampleDesc.Quality = 0;
+		vbDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+		core->device->CreateCommittedResource(&heapprops, D3D12_HEAP_FLAG_NONE, &vbDesc, D3D12_RESOURCE_STATE_COMMON, NULL, IID_PPV_ARGS(&instanceBuffer));
+		core->uploadResource(instanceBuffer, instances.data(), bufferSize, D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
+
+		// Set the instance buffer view
+		instanceView.BufferLocation = instanceBuffer->GetGPUVirtualAddress();
+		instanceView.StrideInBytes = sizeof(INSTANCE);
+		instanceView.SizeInBytes = bufferSize;
+	}
+
 	std::string ReadShader(std::string filename)
 	{
 		std::ifstream file(filename);
@@ -101,6 +144,17 @@ public:
 
 		Init(core, filename, _textures);
 		psos.createPSO(core, "StaticMesh", vertexShader, pixelShader, meshes[0]->inputLayoutDesc);
+	}
+
+	// Instanced shader compilation
+	void CompileInstanced(Core* core, std::string vertexShaderStr, ShaderManager* _shaders, std::vector<INSTANCE>& newInstances)
+	{
+		vertexShaderInstanced = _shaders->Load(core, vertexShaderStr, "VS", "vs_5_0");
+
+		ReflectShader(core, vertexShaderInstanced, vsConstantBuffersInstanced);
+
+		Init(core, newInstances);
+		psos.createPSO(core, "StaticMeshInstanced", vertexShaderInstanced, pixelShader, VertexLayoutClass::getInstancedStaticLayout());
 	}
 
 	void ReflectShader(Core* core, ID3DBlob* shader, std::vector<ConstantBuffer>& constantBuffers)
@@ -168,12 +222,50 @@ public:
 
 	}
 
+	// Draw function for instanced rendering
+	void drawInstanced(Core* core, Matrix* VP)
+	{
+		core->beginRenderPass();
+
+		// Update instance constant buffer with VP matrix and time
+		for (int i = 0; i < vsConstantBuffersInstanced.size(); i++)
+		{
+			vsConstantBuffersInstanced[i].update("VP", VP);
+			vsConstantBuffersInstanced[i].update("t", &time);
+		}
+
+		applyInstanced(core);
+		psos.bind(core, "StaticMeshInstanced");
+
+		// Loop through meshes and draw each one with instancing
+		for (int i = 0; i < meshes.size(); i++)
+		{
+			updateTexturePS(core, "tex", 2, textures->Find(textureFilenames[i * 2]));
+			updateTexturePS(core, "normalMap", 3, textures->Find(textureFilenames[i * 2 + 1]));
+			meshes[i]->drawInstanced(core, &instanceView, instanceCount);
+		}
+	}
+
 	void apply(Core* core)
 	{
 		for (int i = 0; i < vsConstantBuffers.size(); i++)
 		{
 			core->GetCommandList()->SetGraphicsRootConstantBufferView(0, vsConstantBuffers[i].getGPUAddress());
 			vsConstantBuffers[i].next();
+		}
+		for (int i = 0; i < psConstantBuffers.size(); i++)
+		{
+			core->GetCommandList()->SetGraphicsRootConstantBufferView(1, psConstantBuffers[i].getGPUAddress());
+			psConstantBuffers[i].next();
+		}
+	}
+
+	void applyInstanced(Core* core)
+	{
+		for (int i = 0; i < vsConstantBuffersInstanced.size(); i++)
+		{
+			core->GetCommandList()->SetGraphicsRootConstantBufferView(0, vsConstantBuffersInstanced[i].getGPUAddress());
+			vsConstantBuffersInstanced[i].next();
 		}
 		for (int i = 0; i < psConstantBuffers.size(); i++)
 		{

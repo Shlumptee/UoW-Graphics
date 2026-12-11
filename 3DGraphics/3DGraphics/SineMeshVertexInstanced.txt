@@ -1,0 +1,49 @@
+cbuffer staticMeshBuffer
+{
+	float4x4 VP;
+	float t;
+};
+
+struct VS_INPUT
+{
+	float4 Pos : POSITION;
+	float3 Normal : NORMAL;
+	float4 Tangent : TANGENT;
+	float2 TexCoords : TEXCOORD;
+
+	float4 World0 : WORLD0;
+    float4 World1 : WORLD1;
+    float4 World2 : WORLD2;
+    float4 World3 : WORLD3;
+};
+struct PS_INPUT
+{
+	float4 Pos : SV_POSITION;
+	float3 Normal : NORMAL;
+	float4 Tangent : TANGENT;
+	float2 TexCoords : TEXCOORD;
+};
+PS_INPUT VS( VS_INPUT input ) {
+	PS_INPUT output;
+
+	float4x4 W = float4x4
+	(
+    input.World0,
+    input.World1,
+    input.World2,
+    input.World3
+	);
+
+	float sine = sin(2.0 * t) * 0.5;
+	float sineFactor = max(0.0, (input.Pos.y * 0.1) - 15);
+	input.Pos.x += sine * sineFactor;
+
+	float4 worldPos = mul(W, input.Pos);
+	output.Pos = mul(worldPos, VP);
+    output.Normal = normalize(mul((float3x3)W, input.Normal));
+	output.Tangent.xyz = normalize(mul((float3x3)W, input.Tangent.xyz));
+
+	output.Tangent.w = input .Tangent.w ;
+	output.TexCoords = input .TexCoords ;
+	return output;
+}

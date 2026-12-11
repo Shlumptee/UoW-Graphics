@@ -27,6 +27,10 @@ struct SKYBOX_VERTEX
 {
 	Vector3 pos;
 };
+struct INSTANCE
+{
+	Matrix w;
+};
 
 class VertexLayoutClass
 {
@@ -52,6 +56,26 @@ public:
 		D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA , 0 },
 		};
 		static const D3D12_INPUT_LAYOUT_DESC desc = { inputLayoutStatic , 4 };
+		return desc;
+	}
+
+	static const D3D12_INPUT_LAYOUT_DESC& getInstancedStaticLayout()
+	{
+		static const D3D12_INPUT_ELEMENT_DESC inputLayoutStaticInstanced[] = {
+		{ "POSITION" , 0, DXGI_FORMAT_R32G32B32_FLOAT , 0, D3D12_APPEND_ALIGNED_ELEMENT ,
+		D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA , 0 },
+		{ "NORMAL" , 0, DXGI_FORMAT_R32G32B32_FLOAT , 0, D3D12_APPEND_ALIGNED_ELEMENT ,
+		D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA , 0 },
+		{ "TANGENT" , 0, DXGI_FORMAT_R32G32B32A32_FLOAT , 0, D3D12_APPEND_ALIGNED_ELEMENT ,
+		D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA , 0 },
+		{ "TEXCOORD" , 0, DXGI_FORMAT_R32G32_FLOAT , 0, D3D12_APPEND_ALIGNED_ELEMENT ,
+		D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA , 0 },
+		{ "WORLD" , 0, DXGI_FORMAT_R32G32B32A32_FLOAT , 1, 0, D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA , 1 },
+		{ "WORLD" , 1, DXGI_FORMAT_R32G32B32A32_FLOAT , 1, 16, D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA , 1 },
+		{ "WORLD" , 2, DXGI_FORMAT_R32G32B32A32_FLOAT , 1, 32, D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA , 1 },
+		{ "WORLD" , 3, DXGI_FORMAT_R32G32B32A32_FLOAT , 1, 48, D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA , 1 },
+		};
+		static const D3D12_INPUT_LAYOUT_DESC desc = { inputLayoutStaticInstanced , 8 };
 		return desc;
 	}
 
@@ -158,5 +182,16 @@ public:
 		core->GetCommandList()->IASetVertexBuffers(0, 1, &vbView);
 		core->GetCommandList()->IASetIndexBuffer(&ibView);
 		core->GetCommandList()->DrawIndexedInstanced(numMeshIndices, 1, 0, 0, 0);
+	}
+
+	// Draw the mesh with instancing
+	void drawInstanced(Core* core, D3D12_VERTEX_BUFFER_VIEW* instanceView, unsigned int numInstances)
+	{
+		D3D12_VERTEX_BUFFER_VIEW bufferViews[2];
+		bufferViews[0] = vbView;
+		bufferViews[1] = *instanceView;
+		core->GetCommandList()->IASetVertexBuffers(0, 2, bufferViews);
+		core->GetCommandList()->IASetIndexBuffer(&ibView);
+		core->GetCommandList()->DrawIndexedInstanced(numMeshIndices, numInstances, 0, 0, 0);
 	}
 };

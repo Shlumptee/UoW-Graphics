@@ -21,14 +21,18 @@ struct PS_INPUT
 };
 PS_INPUT VS( VS_INPUT input ) {
 	PS_INPUT output;
+
 	float sine = sin(2.0 * t) * 0.5;
 	float sineFactor = max(0.0, (input.Pos.y * 0.1) - 15);
 	input.Pos.x += sine * sineFactor;
-	output.Pos = mul ( input .Pos , W);
+
+	output.Pos = mul(input.Pos, W);
 	output.Pos = mul(output.Pos, VP);
-	output.Normal = mul ( input .Normal , (float3x3)W);
-	output.Tangent.xyz = mul ( input .Tangent.xyz , (float3x3)W);
-	output.Tangent.w = input .Tangent.w ;
-	output.TexCoords = input .TexCoords ;
+
+	output.Normal = mul((float3x3)W, input.Normal);
+	output.Tangent.xyz = mul((float3x3)W, input.Tangent.xyz);
+	output.Tangent.w = input.Tangent.w;
+	output.TexCoords = input.TexCoords;
+
 	return output;
 }
