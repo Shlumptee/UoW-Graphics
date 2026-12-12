@@ -75,9 +75,18 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	treeMesh.CompileInstanced(&core, "./SineMeshVertexInstanced.txt", &shaderManager, treeInstances);
 
 	SkyboxMesh skybox;
-	skybox.Compile(&core, "./StaticMeshVertex.txt", "./UnlitMeshPixel.txt", "./Assets/Models/cube.gem", &textureManager, &shaderManager);
-	skybox.SetPosition(Vector3(0.0f, 0.0f, 0.0f));
-	skybox.SetScale(Vector3(100.0f, 100.0f, 100.0f));
+
+	// TEXTURE WINDING ORDER
+	// -Z +Z -X +X -Y +Y
+	std::string skyboxTextures[6] = {
+		"./Assets/Models/Textures/One_alb.png",
+		"./Assets/Models/Textures/One_alb.png",
+		"./Assets/Models/Textures/One_alb.png",
+		"./Assets/Models/Textures/One_alb.png",
+		"./Assets/Models/Textures/One_alb.png",
+		"./Assets/Models/Textures/One_alb.png"
+	};
+	skybox.Compile(&core, "./SkyboxMeshVertex.txt", "./SkyboxMeshPixel.txt", skyboxTextures, &textureManager, &shaderManager);
 
 	float time = 0.0f;
 

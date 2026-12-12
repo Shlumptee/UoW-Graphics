@@ -12,7 +12,6 @@
 class SkyboxMesh
 {
 public:
-	std::vector <VertexLayoutClass*> meshes;
 	ID3DBlob* vertexShader;
 	ID3DBlob* pixelShader;
 	PSOManager psos;
@@ -32,48 +31,47 @@ public:
 
 	TextureManager* textures;
 
+	// Taken from a previous project made in OpenGL, used a similar function to create a cube but this one needed UV coords per vertex
+	// The UVs were a pain to figure out
 	void CreateCube()
 	{
-		vertices.clear();
-		indices.clear();
-
 		// Front face
-		vertices.push_back({ Vector3(-1, -1, -1) });
-		vertices.push_back({ Vector3(-1,  1, -1) });
-		vertices.push_back({ Vector3(1,  1, -1) });
-		vertices.push_back({ Vector3(1, -1, -1) });
+		vertices.push_back({ Vector3(-1, -1, -1), 0.0f, 1.0f });
+		vertices.push_back({ Vector3(-1,  1, -1), 0.0f, 0.0f });
+		vertices.push_back({ Vector3(1,  1, -1), 1.0f, 0.0f });
+		vertices.push_back({ Vector3(1, -1, -1), 1.0f, 1.0f });
 
 		// Back face
-		vertices.push_back({ Vector3(1, -1, 1) });
-		vertices.push_back({ Vector3(1,  1, 1) });
-		vertices.push_back({ Vector3(-1,  1, 1) });
-		vertices.push_back({ Vector3(-1, -1, 1) });
+		vertices.push_back({ Vector3(1, -1, 1), 0.0f, 1.0f });
+		vertices.push_back({ Vector3(1,  1, 1), 0.0f, 0.0f });
+		vertices.push_back({ Vector3(-1,  1, 1), 1.0f, 0.0f });
+		vertices.push_back({ Vector3(-1, -1, 1), 1.0f, 1.0f });
 
 		// Left face
-		vertices.push_back({ Vector3(-1, -1,  1) });
-		vertices.push_back({ Vector3(-1,  1,  1) });
-		vertices.push_back({ Vector3(-1,  1, -1) });
-		vertices.push_back({ Vector3(-1, -1, -1) });
+		vertices.push_back({ Vector3(-1, -1,  1), 0.0f, 1.0f });
+		vertices.push_back({ Vector3(-1,  1,  1), 0.0f, 0.0f });
+		vertices.push_back({ Vector3(-1,  1, -1), 1.0f, 0.0f });
+		vertices.push_back({ Vector3(-1, -1, -1), 1.0f, 1.0f });
 
 		// Right face
-		vertices.push_back({ Vector3(1, -1, -1) });
-		vertices.push_back({ Vector3(1,  1, -1) });
-		vertices.push_back({ Vector3(1,  1,  1) });
-		vertices.push_back({ Vector3(1, -1,  1) });
+		vertices.push_back({ Vector3(1, -1, -1), 0.0f, 1.0f });
+		vertices.push_back({ Vector3(1,  1, -1), 0.0f, 0.0f });
+		vertices.push_back({ Vector3(1,  1,  1), 1.0f, 0.0f });
+		vertices.push_back({ Vector3(1, -1,  1), 1.0f, 1.0f });
 
 		// Top face
-		vertices.push_back({ Vector3(-1, 1, -1) });
-		vertices.push_back({ Vector3(-1, 1,  1) });
-		vertices.push_back({ Vector3(1, 1,  1) });
-		vertices.push_back({ Vector3(1, 1, -1) });
+		vertices.push_back({ Vector3(-1, 1, -1), 0.0f, 0.0f });
+		vertices.push_back({ Vector3(-1, 1,  1), 0.0f, 1.0f });
+		vertices.push_back({ Vector3(1, 1,  1), 1.0f, 0.0f });
+		vertices.push_back({ Vector3(1, 1, -1), 1.0f, 1.0f });
 
 		// Bottom face
-		vertices.push_back({ Vector3(-1, -1,  1) });
-		vertices.push_back({ Vector3(-1, -1, -1) });
-		vertices.push_back({ Vector3(1, -1, -1) });
-		vertices.push_back({ Vector3(1, -1,  1) });
+		vertices.push_back({ Vector3(-1, -1,  1), 0.0f, 1.0f });
+		vertices.push_back({ Vector3(-1, -1, -1), 0.0f, 0.0f });
+		vertices.push_back({ Vector3(1, -1, -1), 1.0f, 0.0f });
+		vertices.push_back({ Vector3(1, -1,  1), 1.0f, 1.0f });
 
-		// Generate indices for each face
+		// Generate indices for each face of the cube
 		for (int i = 0; i < 6; i++)
 		{
 			unsigned int start = i * 4;
@@ -88,39 +86,27 @@ public:
 		}
 	}
 
-	void Init(Core* core, std::string filename, TextureManager* _textures)
+	// Initialise the skybox with 6 textures, one for each face of the cube
+	void Init(Core* core, std::string filename[6], TextureManager* _textures)
 	{
 		textures = _textures;
 
+		// Set the world matrix to identity
 		planeWorld.Identity();
-		GEMLoader::GEMModelLoader loader;
-		std::vector <GEMLoader::GEMMesh> gemmeshes;
-		loader.load(filename, gemmeshes);
-		for (int i = 0; i < gemmeshes.size(); i++)
+
+		// Load all 6 faces seperately and store into the texture manager as well as in a vector for drawing
+		for (int i = 0; i < 6; i++)
 		{
-			VertexLayoutClass* mesh = new VertexLayoutClass();
-			std::vector<STATIC_VERTEX> vertices;
-			for (int j = 0; j < gemmeshes[i].verticesStatic.size(); j++)
-			{
-				STATIC_VERTEX v;
-				memcpy(&v, &gemmeshes[i].verticesStatic[j], sizeof(STATIC_VERTEX));
-				vertices.push_back(v);
-			}
-			// For now putting the animated vertices in the same buffer as static vertices, but this will need to be changed soon
-			for (int j = 0; j < gemmeshes[i].verticesAnimated.size(); j++)
-			{
-				STATIC_VERTEX v;
-				memcpy(&v, &gemmeshes[i].verticesAnimated[j], sizeof(STATIC_VERTEX));
-				vertices.push_back(v);
-			}
-			textureFilenames.push_back("./Assets/" + gemmeshes[i].material.find("albedo").getValue());
-			textures->Load(core, "./Assets/" + gemmeshes[i].material.find("albedo").getValue());
-			// Load texture with filename: gemmeshes [ i ]. material.find ("albedo"). getValue ()
-			mesh->init(core, vertices, gemmeshes[i].indices);
-			meshes.push_back(mesh);
+			textureFilenames.push_back(filename[i]);
+			textures->Load(core, filename[i]);
 		}
 
-		SetScale(Vector3(10.0f, 10.0f, 10.0f));
+		// Create the cube mesh, I think it's faster creating it this way than loading a model (UNTESTED)
+		CreateCube();
+
+		mesh.init(core, vertices, indices);
+
+		SetScale(Vector3(100.0f, 100.0f, 100.0f));
 	}
 
 	std::string ReadShader(std::string filename)
@@ -131,7 +117,7 @@ public:
 		return buffer.str();
 	}
 
-	void Compile(Core* core, std::string vertexShaderStr, std::string pixelShaderStr, std::string filename, TextureManager* _textures, ShaderManager* _shaders)
+	void Compile(Core* core, std::string vertexShaderStr, std::string pixelShaderStr, std::string filename[6], TextureManager* _textures, ShaderManager* _shaders)
 	{
 		vertexShader = _shaders->Load(core, vertexShaderStr, "VS", "vs_5_0");
 		pixelShader = _shaders->Load(core, pixelShaderStr, "PS", "ps_5_0");
@@ -140,7 +126,7 @@ public:
 		ReflectShader(core, pixelShader, psConstantBuffers);
 
 		Init(core, filename, _textures);
-		psos.createPSO(core, "Skybox", vertexShader, pixelShader, meshes[0]->inputLayoutDesc);
+		psos.createPSO(core, "Skybox", vertexShader, pixelShader, mesh.inputLayoutDesc);
 	}
 
 	void ReflectShader(Core* core, ID3DBlob* shader, std::vector<ConstantBuffer>& constantBuffers)
@@ -188,7 +174,7 @@ public:
 	void draw(Core* core, Camera& camera, TextureManager* textures)
 	{
 		planeWorld.Identity();
-		SetPosition(Vector3(camera.position.x, camera.position.y - 50.0f, camera.position.z));
+		SetPosition(camera.position);
 		SetScale(Vector3(100.0f, 100.0f, 100.0f));
 
 		core->beginRenderPass();
@@ -202,10 +188,11 @@ public:
 		apply(core);
 		psos.bind(core, "Skybox");
 
-		for (int i = 0; i < meshes.size(); i++)
+		// Loop through all sides of the cube and get the relevant texture
+		for (int i = 0; i < 6; i++)
 		{
 			updateTexturePS(core, "tex", 2, textures->Find(textureFilenames[i]));
-			meshes[i]->draw(core);
+			mesh.drawFace(core, i);
 		}
 
 	}

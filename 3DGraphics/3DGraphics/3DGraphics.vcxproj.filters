@@ -102,5 +102,7 @@
     <Text Include="AnimatedMeshVertex.txt" />
     <Text Include="SineMeshVertex.txt" />
     <Text Include="SineMeshVertexInstanced.txt" />
+    <Text Include="SkyboxMeshVertex.txt" />
+    <Text Include="SkyboxMeshPixel.txt" />
   </ItemGroup>
 </Project>

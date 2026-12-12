@@ -171,10 +171,12 @@
     <Text Include="Fragment.txt" />
     <Text Include="SineMeshVertex.txt" />
     <Text Include="SineMeshVertexInstanced.txt" />
+    <Text Include="SkyboxMeshPixel.txt" />
     <Text Include="StaticMeshPixel.txt" />
     <Text Include="StaticMeshVertex.txt" />
     <Text Include="TestPixel.txt" />
     <Text Include="UnlitMeshPixel.txt" />
+    <Text Include="SkyboxMeshVertex.txt" />
     <Text Include="Vertex.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

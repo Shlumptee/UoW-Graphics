@@ -26,6 +26,8 @@ struct ANIMATED_VERTEX
 struct SKYBOX_VERTEX
 {
 	Vector3 pos;
+	float tu;
+	float tv;
 };
 struct INSTANCE
 {
@@ -102,10 +104,12 @@ public:
 	static const D3D12_INPUT_LAYOUT_DESC& GetSkyboxLayout()
 	{
 		static const D3D12_INPUT_ELEMENT_DESC inputLayoutSkybox[] = {
-			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT , 0, D3D12_APPEND_ALIGNED_ELEMENT ,
+		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT , 0, D3D12_APPEND_ALIGNED_ELEMENT ,
+		D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA , 0 },
+		{ "TEXCOORD" , 0, DXGI_FORMAT_R32G32_FLOAT , 0, D3D12_APPEND_ALIGNED_ELEMENT ,
 		D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA , 0 },
 		};
-		static const D3D12_INPUT_LAYOUT_DESC desc = { inputLayoutSkybox , 1};
+		static const D3D12_INPUT_LAYOUT_DESC desc = { inputLayoutSkybox , 2};
 		return desc;
 	}
 
@@ -172,8 +176,6 @@ public:
 		ibView.Format = DXGI_FORMAT_R32_UINT;
 		ibView.SizeInBytes = numIndices * sizeof(unsigned int);
 		numMeshIndices = numIndices;
-
-
 	}
 
 	void draw(Core* core)
@@ -193,5 +195,15 @@ public:
 		core->GetCommandList()->IASetVertexBuffers(0, 2, bufferViews);
 		core->GetCommandList()->IASetIndexBuffer(&ibView);
 		core->GetCommandList()->DrawIndexedInstanced(numMeshIndices, numInstances, 0, 0, 0);
+	}
+
+	// Used for the skybox
+	// Draws a single face of a plane, given the index only needs to be 6
+	void drawFace(Core* core, int faceIndex)
+	{
+		core->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		core->GetCommandList()->IASetVertexBuffers(0, 1, &vbView);
+		core->GetCommandList()->IASetIndexBuffer(&ibView);
+		core->GetCommandList()->DrawIndexedInstanced(6, 1, faceIndex * 6, 0, 0);
 	}
 };
