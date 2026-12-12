@@ -29,40 +29,38 @@ public:
 	float pitch = 0.0f;
 	int lastMouseX = 0;
 	int lastMouseY = 0;
-	bool isFirstMouseMovement = true;
 
-	void Init(float _aspectRatio)
+	void Init(float _aspectRatio, Window& window)
 	{
+		// Set initial camera position and orientation
 		position = Vector3(0.0f, 0.0f, 0.0f);
 		to = Vector3(0.0f, 0.0f, 1.0f);
 		up = Vector3(0.0f, 1.0f, 0.0f);
 
+		// Set additional initial camera parameters
 		fov = 90.0f;
 		aspectRatio = _aspectRatio;
 		zNear = 0.001f;
 		zFar = 10000.0f;
 
+		// Create the projection matrix using the camera settings
 		projection.Projection(aspectRatio, DegreesToRadians(fov), zNear, zFar);
+
+		lastMouseX = window.GetMouseDeltaX();
+		lastMouseY = window.GetMouseDeltaY();
 	}
 
 	void HandleInput(Window& window, float deltaTime)
 	{
-		if (isFirstMouseMovement)
-		{
-			lastMouseX = window.GetMouseDeltaX();
-			lastMouseY = window.GetMouseDeltaY();
-			isFirstMouseMovement = false;
-		}
-
-		int deltaX = window.GetMouseDeltaX() - lastMouseX;
-		int deltaY = window.GetMouseDeltaY() - lastMouseY;
-
+		// Get change in mouse position since last frame
 		lastMouseX = window.GetMouseDeltaX();
 		lastMouseY = window.GetMouseDeltaY();
 
+		// Update horizontal and vertical rotation based on mouse movement
 		yaw += lastMouseX * mouseSensitivity;
 		pitch -= lastMouseY * mouseSensitivity;
 
+		// Clamp vertical rotation to stop the camera from flipping upside down
 		if (pitch > 90.0f)
 		{
 			pitch = 89.9f;
@@ -73,17 +71,21 @@ public:
 			pitch = -89.9f;
 		}
 
+		// Convert yaw and pitch from degrees to radians
 		float yawRadians = DegreesToRadians(yaw);
 		float pitchRadians = DegreesToRadians(pitch);
 
+		// Calculate the new forward direction vector based on yaw and pitch
 		to.x = cosf(pitchRadians) * sinf(yawRadians);
 		to.y = sinf(pitchRadians);
 		to.z = cosf(pitchRadians) * cosf(yawRadians);
 
 		to = to.Normalized();
 
+		// Calculate camera's right vector
 		Vector3 right = up.Cross(to).Normalized();
 
+		// Check movement keys and update camera position accordingly
 		if (window.keys['W'])
 		{
 			position += to * (moveSpeed * deltaTime);
@@ -114,6 +116,7 @@ public:
 	}
 
 private:
+	// Should probably move this to math.h as it could be useful elsewhere
 	float DegreesToRadians(float degrees)
 	{
 		return degrees * (M_PI / 180.0f);

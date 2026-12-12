@@ -109,6 +109,7 @@ public:
 		SetScale(Vector3(100.0f, 100.0f, 100.0f));
 	}
 
+	// Read a shader file and return the contents as a string
 	std::string ReadShader(std::string filename)
 	{
 		std::ifstream file(filename);
@@ -122,9 +123,11 @@ public:
 		vertexShader = _shaders->Load(core, vertexShaderStr, "VS", "vs_5_0");
 		pixelShader = _shaders->Load(core, pixelShaderStr, "PS", "ps_5_0");
 
+		// Reflect the shaders to get constant buffer information
 		ReflectShader(core, vertexShader, vsConstantBuffers);
 		ReflectShader(core, pixelShader, psConstantBuffers);
 
+		// Load the model after creating shaders and create pipeline state using the correct descriptor
 		Init(core, filename, _textures);
 		psos.createPSO(core, "Skybox", vertexShader, pixelShader, mesh.inputLayoutDesc);
 	}
@@ -136,6 +139,7 @@ public:
 		D3D12_SHADER_DESC desc;
 		reflection->GetDesc(&desc);
 
+		// Find every constant buffer listed in the shader
 		for (int i = 0; i < desc.ConstantBuffers; i++)
 		{
 			ConstantBuffer buffer;
@@ -160,6 +164,7 @@ public:
 			constantBuffers.push_back(buffer);
 		}
 
+		// Record the variable names, offsets, and sizes for each constant buffer variable
 		for (int i = 0; i < desc.BoundResources; i++)
 		{
 			D3D12_SHADER_INPUT_BIND_DESC bindDesc;
@@ -173,12 +178,14 @@ public:
 
 	void draw(Core* core, Camera& camera, TextureManager* textures)
 	{
+		// Update position of the skybox to the position of the camera, so the player can never move past the skybox
 		planeWorld.Identity();
 		SetPosition(camera.position);
 		SetScale(Vector3(100.0f, 100.0f, 100.0f));
 
 		core->beginRenderPass();
 
+		// Update constant buffer variables
 		for (int i = 0; i < vsConstantBuffers.size(); i++)
 		{
 			vsConstantBuffers[i].update("W", &planeWorld);
@@ -197,28 +204,6 @@ public:
 
 	}
 
-	void apply(Core* core)
-	{
-		for (int i = 0; i < vsConstantBuffers.size(); i++)
-		{
-			core->GetCommandList()->SetGraphicsRootConstantBufferView(0, vsConstantBuffers[i].getGPUAddress());
-			vsConstantBuffers[i].next();
-		}
-		for (int i = 0; i < psConstantBuffers.size(); i++)
-		{
-			core->GetCommandList()->SetGraphicsRootConstantBufferView(1, psConstantBuffers[i].getGPUAddress());
-			psConstantBuffers[i].next();
-		}
-	}
-
-	void updateTexturePS(Core* core, std::string name, int RootIndex, int heapOffset)
-	{
-		UINT bindPoint = textureBindPoints[name];
-		D3D12_GPU_DESCRIPTOR_HANDLE handle = core->srvHeap.gpuHandle;
-		handle.ptr = handle.ptr + (UINT64)(heapOffset - bindPoint) * (UINT64)core->srvHeap.incrementSize;
-		core->GetCommandList()->SetGraphicsRootDescriptorTable(RootIndex, handle);
-	}
-
 	void SetScale(Vector3 scale)
 	{
 		planeWorld.Scale(scale);
@@ -233,4 +218,29 @@ public:
 		planeWorld.RotateY(rotation.y);
 		planeWorld.RotateZ(rotation.z);
 	}
+
+	private:
+		// Binds vertex and pixel shader constant buffers
+		void apply(Core* core)
+		{
+			for (int i = 0; i < vsConstantBuffers.size(); i++)
+			{
+				core->GetCommandList()->SetGraphicsRootConstantBufferView(0, vsConstantBuffers[i].getGPUAddress());
+				vsConstantBuffers[i].next();
+			}
+			for (int i = 0; i < psConstantBuffers.size(); i++)
+			{
+				core->GetCommandList()->SetGraphicsRootConstantBufferView(1, psConstantBuffers[i].getGPUAddress());
+				psConstantBuffers[i].next();
+			}
+		}
+
+		// Binds a texture using the register and descriptor heap offset
+		void updateTexturePS(Core* core, std::string name, int RootIndex, int heapOffset)
+		{
+			UINT bindPoint = textureBindPoints[name];
+			D3D12_GPU_DESCRIPTOR_HANDLE handle = core->srvHeap.gpuHandle;
+			handle.ptr = handle.ptr + (UINT64)(heapOffset - bindPoint) * (UINT64)core->srvHeap.incrementSize;
+			core->GetCommandList()->SetGraphicsRootDescriptorTable(RootIndex, handle);
+		}
 };

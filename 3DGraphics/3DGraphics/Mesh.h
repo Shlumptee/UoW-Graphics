@@ -3,6 +3,7 @@
 #include "Core.h"
 #include "Colour.h"
 
+// Vertex structure for static meshes
 struct STATIC_VERTEX
 {
 	Vector3 pos;
@@ -12,6 +13,7 @@ struct STATIC_VERTEX
 	float tv;
 };
 
+// Vertex structure for animated meshes, uses skeletons for animations
 struct ANIMATED_VERTEX
 {
 	Vector3 pos;
@@ -23,12 +25,15 @@ struct ANIMATED_VERTEX
 	float boneWeights[4];
 };
 
+// Vertex structure for skyboxes
 struct SKYBOX_VERTEX
 {
 	Vector3 pos;
 	float tu;
 	float tv;
 };
+
+// Structure for instances, need to store its own world position
 struct INSTANCE
 {
 	Matrix w;
@@ -44,7 +49,8 @@ public:
 	D3D12_INPUT_LAYOUT_DESC inputLayoutDesc;
 	unsigned int numMeshIndices;
 
-
+	// Input layout for static meshes
+	// Need normal and tangent for normal mapping
 	static const D3D12_INPUT_LAYOUT_DESC& getStaticLayout()
 	{
 		static const D3D12_INPUT_ELEMENT_DESC inputLayoutStatic[] = {
@@ -61,6 +67,8 @@ public:
 		return desc;
 	}
 
+	// Input layout for instanced static meshes specifically
+	// Same as getStaticLayout(), but there needs to be data for per-instance positions
 	static const D3D12_INPUT_LAYOUT_DESC& getInstancedStaticLayout()
 	{
 		static const D3D12_INPUT_ELEMENT_DESC inputLayoutStaticInstanced[] = {
@@ -81,6 +89,8 @@ public:
 		return desc;
 	}
 
+	// Input layout for animated meshes
+	// Need data for the skeletal animation
 	static const D3D12_INPUT_LAYOUT_DESC& getAnimatedLayout()
 	{
 		static const D3D12_INPUT_ELEMENT_DESC inputLayoutAnimated[] = {
@@ -101,6 +111,8 @@ public:
 		return desc;
 	}
 
+	// Input layout for skyboxes
+	// Very simplistic as it only needs a position and texture
 	static const D3D12_INPUT_LAYOUT_DESC& GetSkyboxLayout()
 	{
 		static const D3D12_INPUT_ELEMENT_DESC inputLayoutSkybox[] = {
@@ -113,6 +125,7 @@ public:
 		return desc;
 	}
 
+	// Different init functions for every type of mesh
 	void init(Core* core, std::vector<STATIC_VERTEX> vertices, std::vector<unsigned int> indices)
 	{
 		inputLayoutDesc = getStaticLayout();

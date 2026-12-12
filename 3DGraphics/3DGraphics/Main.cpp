@@ -26,19 +26,27 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	int HEIGHT = 768;
 	float dt = 0.0f;
 
-	Window window;
-	window.Create(WIDTH, HEIGHT, "Window");
-	window.LockCursor();
+	float time = 0.0f;
 
-	Core core;
-	core.Init(window.hwnd, WIDTH, HEIGHT);
-
-	Camera camera;
-	camera.Init((float)WIDTH / (float)HEIGHT);
+	GamesEngineeringBase::Timer timer;
 
 	TextureManager textureManager;
 	ShaderManager shaderManager;
 
+	// Create window and lock mouse cursor to window
+	Window window;
+	window.Create(WIDTH, HEIGHT, "Window");
+	window.LockCursor();
+
+	// Initialise D3D12 renderer using window
+	Core core;
+	core.Init(window.hwnd, WIDTH, HEIGHT);
+
+	// Init camera
+	Camera camera;
+	camera.Init((float)WIDTH / (float)HEIGHT, window);
+
+	// Compile all models and shaders used in scene
 	PlaneMesh plane;
 	plane.Compile(&core, plane.ReadShader("./StaticMeshVertex.txt"), plane.ReadShader("./TestPixel.txt"));
 	/*StaticMesh staticMesh;
@@ -60,8 +68,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	/*treeMesh.planeWorld.Translate(Vector3(-10.0f, 0.0f, 8.0f));
 	treeMesh.planeWorld.Scale(Vector3(0.01f, 0.01f, 0.01f));*/
 
+	// Loop to create different positions for instanced trees to render at
 	std::vector<INSTANCE> treeInstances;
-
 	for (int z = 0; z < 5; z++)
 	{
 		INSTANCE instance;
@@ -88,10 +96,6 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	};
 	skybox.Compile(&core, "./SkyboxMeshVertex.txt", "./SkyboxMeshPixel.txt", skyboxTextures, &textureManager, &shaderManager);
 
-	float time = 0.0f;
-
-	GamesEngineeringBase::Timer timer;
-
 	while (true)
 	{
 		dt = timer.dt();
@@ -100,6 +104,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		camera.HandleInput(window, dt);
 		camera.Update(time);
 
+		// Change TRex animation based on how close the player is to the model
 		if ((tRex.planeWorld.GetTranslation() - camera.position).Length() >= 8.0f)
 		{
 			tRex.Update(dt, "Run");
@@ -108,6 +113,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		{
 			tRex.Update(dt, "Idle");
 		}
+		// Update for vertex animation
 		treeMesh.Update(dt);
 
 		core.BeginFrame();
@@ -122,6 +128,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 			window.LockCursor();
 		}
 
+		// Draw all models
 		plane.draw(&core, &camera.viewProjection);
 		tRex.draw(&core, &camera.viewProjection, &textureManager);
 		rockMesh.draw(&core, &camera.viewProjection, &textureManager);
