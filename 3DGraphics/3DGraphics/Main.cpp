@@ -77,14 +77,14 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	SkyboxMesh skybox;
 
 	// TEXTURE WINDING ORDER
-	// -Z +Z -X +X -Y +Y
+	// +Z -Z +X -X +Y -Y
 	std::string skyboxTextures[6] = {
-		"./Assets/Models/Textures/One_alb.png",
-		"./Assets/Models/Textures/One_alb.png",
-		"./Assets/Models/Textures/One_alb.png",
-		"./Assets/Models/Textures/One_alb.png",
-		"./Assets/Models/Textures/One_alb.png",
-		"./Assets/Models/Textures/One_alb.png"
+		"./Assets/Models/Textures/front.jpg",
+		"./Assets/Models/Textures/back.jpg",
+		"./Assets/Models/Textures/right.jpg",
+		"./Assets/Models/Textures/left.jpg",
+		"./Assets/Models/Textures/top.jpg",
+		"./Assets/Models/Textures/bottom.jpg"
 	};
 	skybox.Compile(&core, "./SkyboxMeshVertex.txt", "./SkyboxMeshPixel.txt", skyboxTextures, &textureManager, &shaderManager);
 
