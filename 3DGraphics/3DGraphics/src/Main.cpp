@@ -48,23 +48,23 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 
 	// Compile all models and shaders used in scene
 	PlaneMesh plane;
-	plane.Compile(&core, plane.ReadShader("./StaticMeshVertex.txt"), plane.ReadShader("./TestPixel.txt"));
+	plane.Compile(&core, plane.ReadShader("./src/StaticMeshVertex.txt"), plane.ReadShader("./src/TestPixel.txt"));
 	/*StaticMesh staticMesh;
 	staticMesh.Compile(&core, "./StaticMeshVertex.txt", "./StaticMeshPixel.txt", "./Assets/Models/TRex.gem", &textureManager, &shaderManager);
 	staticMesh.planeWorld.Scale(Vector3(0.01f, 0.01f, 0.01f));*/
 	AnimatedMesh tRex;
-	tRex.Compile(&core, "./AnimatedMeshVertex.txt", "./StaticMeshPixel.txt", "./Assets/Models/TRex.gem", &textureManager, &shaderManager);
+	tRex.Compile(&core, "./src/AnimatedMeshVertex.txt", "./src/StaticMeshPixel.txt", "./Assets/Models/TRex.gem", &textureManager, &shaderManager);
 	tRex.planeWorld.Scale(Vector3(0.01f, 0.01f, 0.01f));
 	StaticMesh rockMesh;
-	rockMesh.Compile(&core, "./StaticMeshVertex.txt", "./UnlitMeshPixel.txt", "./Assets/Models/rock_007.gem", &textureManager, &shaderManager);
+	rockMesh.Compile(&core, "./src/StaticMeshVertex.txt", "./src/UnlitMeshPixel.txt", "./Assets/Models/rock_007.gem", &textureManager, &shaderManager);
 	rockMesh.planeWorld.Translate(Vector3(0.0f, 0.0f, 10.0f));
 	rockMesh.planeWorld.Scale(Vector3(0.005f, 0.005f, 0.005f));
 	StaticMesh containerMesh;
-	containerMesh.Compile(&core, "./StaticMeshVertex.txt", "./StaticMeshPixel.txt", "./Assets/Models/Containers.gem", &textureManager, &shaderManager);
+	containerMesh.Compile(&core, "./src/StaticMeshVertex.txt", "./src/StaticMeshPixel.txt", "./Assets/Models/Containers.gem", &textureManager, &shaderManager);
 	containerMesh.planeWorld.Translate(Vector3(10.0f, 0.0f, -9.0f));
 	containerMesh.planeWorld.Scale(Vector3(0.01f, 0.01f, 0.01f));
 	StaticMesh treeMesh;
-	treeMesh.Compile(&core, "./SineMeshVertex.txt", "./StaticMeshPixel.txt", "./Assets/Models/maple.gem", &textureManager, &shaderManager);
+	treeMesh.Compile(&core, "./src/SineMeshVertex.txt", "./src/StaticMeshPixel.txt", "./Assets/Models/maple.gem", &textureManager, &shaderManager);
 	/*treeMesh.planeWorld.Translate(Vector3(-10.0f, 0.0f, 8.0f));
 	treeMesh.planeWorld.Scale(Vector3(0.01f, 0.01f, 0.01f));*/
 
@@ -80,7 +80,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 
 		treeInstances.push_back(instance);
 	}
-	treeMesh.CompileInstanced(&core, "./SineMeshVertexInstanced.txt", &shaderManager, treeInstances);
+	treeMesh.CompileInstanced(&core, "./src/SineMeshVertexInstanced.txt", &shaderManager, treeInstances);
 
 	SkyboxMesh skybox;
 
@@ -94,7 +94,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		"./Assets/Models/Textures/top.jpg",
 		"./Assets/Models/Textures/bottom.jpg"
 	};
-	skybox.Compile(&core, "./SkyboxMeshVertex.txt", "./SkyboxMeshPixel.txt", skyboxTextures, &textureManager, &shaderManager);
+	skybox.Compile(&core, "./src/SkyboxMeshVertex.txt", "./src/SkyboxMeshPixel.txt", skyboxTextures, &textureManager, &shaderManager);
 
 	while (true)
 	{

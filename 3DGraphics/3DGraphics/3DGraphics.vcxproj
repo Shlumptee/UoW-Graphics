@@ -18,6 +18,47 @@
       <Platform>x64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
+  <ItemGroup>
+    <Text Include="src\AnimatedMeshPixel.txt" />
+    <Text Include="src\AnimatedMeshVertex.txt" />
+    <Text Include="src\Fragment.txt" />
+    <Text Include="src\SineMeshVertex.txt" />
+    <Text Include="src\SineMeshVertexInstanced.txt" />
+    <Text Include="src\SkyboxMeshPixel.txt" />
+    <Text Include="src\SkyboxMeshVertex.txt" />
+    <Text Include="src\StaticMeshPixel.txt" />
+    <Text Include="src\StaticMeshVertex.txt" />
+    <Text Include="src\TestPixel.txt" />
+    <Text Include="src\UnlitMeshPixel.txt" />
+    <Text Include="src\Vertex.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\Core.cpp" />
+    <ClCompile Include="src\Main.cpp" />
+    <ClCompile Include="src\Window.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include\AnimatedMesh.h" />
+    <ClInclude Include="include\Animation.h" />
+    <ClInclude Include="include\Camera.h" />
+    <ClInclude Include="include\Colour.h" />
+    <ClInclude Include="include\Core.h" />
+    <ClInclude Include="include\Cube.h" />
+    <ClInclude Include="include\GamesEngineeringBase.h" />
+    <ClInclude Include="include\GEMLoader.h" />
+    <ClInclude Include="include\Math.h" />
+    <ClInclude Include="include\Mesh.h" />
+    <ClInclude Include="include\Plane.h" />
+    <ClInclude Include="include\PSOManager.h" />
+    <ClInclude Include="include\ShaderManager.h" />
+    <ClInclude Include="include\Skybox.h" />
+    <ClInclude Include="include\Sphere.h" />
+    <ClInclude Include="include\StaticMesh.h" />
+    <ClInclude Include="include\stb_image.h" />
+    <ClInclude Include="include\Texture.h" />
+    <ClInclude Include="include\Triangle.h" />
+    <ClInclude Include="include\Window.h" />
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
@@ -70,6 +111,14 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(ProjectDir)include;$(IncludePath)</IncludePath>
+    <SourcePath>$(VC_SourcePath);$(ProjectDir)src;$(SourcePath)</SourcePath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(ProjectDir)include;$(IncludePath)</IncludePath>
+    <SourcePath>$(VC_SourcePath);$(ProjectDir)src;$(SourcePath)</SourcePath>
+  </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
@@ -131,54 +180,13 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
   </ItemDefinitionGroup>
-  <ItemGroup>
-    <ClInclude Include="AnimatedMesh.h" />
-    <ClInclude Include="Animation.h" />
-    <ClInclude Include="Camera.h" />
-    <ClInclude Include="Colour.h" />
-    <ClInclude Include="Core.h" />
-    <ClInclude Include="Cube.h" />
-    <ClInclude Include="GamesEngineeringBase.h" />
-    <ClInclude Include="GEMLoader.h" />
-    <ClInclude Include="Math.h" />
-    <ClInclude Include="Mesh.h" />
-    <ClInclude Include="Plane.h" />
-    <ClInclude Include="PSOManager.h" />
-    <ClInclude Include="ShaderManager.h" />
-    <ClInclude Include="Skybox.h" />
-    <ClInclude Include="Sphere.h" />
-    <ClInclude Include="StaticMesh.h" />
-    <ClInclude Include="stb_image.h" />
-    <ClInclude Include="Texture.h" />
-    <ClInclude Include="Triangle.h" />
-    <ClInclude Include="Window.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="Core.cpp" />
-    <ClCompile Include="Main.cpp" />
-    <ClCompile Include="Window.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <Text Include="AnimatedMeshPixel.txt" />
-    <Text Include="AnimatedMeshVertex.txt" />
-    <Text Include="Fragment.txt" />
-    <Text Include="SineMeshVertex.txt" />
-    <Text Include="SineMeshVertexInstanced.txt" />
-    <Text Include="SkyboxMeshPixel.txt" />
-    <Text Include="StaticMeshPixel.txt" />
-    <Text Include="StaticMeshVertex.txt" />
-    <Text Include="TestPixel.txt" />
-    <Text Include="UnlitMeshPixel.txt" />
-    <Text Include="SkyboxMeshVertex.txt" />
-    <Text Include="Vertex.txt" />
-  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

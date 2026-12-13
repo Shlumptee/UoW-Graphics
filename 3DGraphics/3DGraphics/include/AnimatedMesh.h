@@ -32,16 +32,6 @@ public:
 
 	TextureManager* textures;
 
-	STATIC_VERTEX addVertex(Vector3 p, Vector3 n, float tu, float tv)
-	{
-		STATIC_VERTEX v;
-		v.pos = p;
-		v.normal = n;
-		v.tangent = Vector4(0, 0, 0, 1.0f); // For now
-		v.tu = tu;
-		v.tv = tv;
-		return v;
-	}
 	AnimatedMesh()
 	{
 	}

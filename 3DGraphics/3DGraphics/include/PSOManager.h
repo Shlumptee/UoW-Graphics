@@ -12,17 +12,20 @@ public:
 
 	void createPSO(Core* core, std::string name, ID3DBlob* vs, ID3DBlob* ps, D3D12_INPUT_LAYOUT_DESC layout)
 	{
+		// Ensure pipeline object hasn't already been created
 		if (psos.find(name) != psos.end())
 		{
 			return;
 		}
 
+		// Set up descriptor
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC desc = {};
 		desc.InputLayout = layout;
 		desc.pRootSignature = core->rootSignature;
 		desc.VS = { vs->GetBufferPointer(), vs->GetBufferSize() };
 		desc.PS = { ps->GetBufferPointer(), ps->GetBufferSize() };
 
+		// Configure raster settings
 		D3D12_RASTERIZER_DESC rasterDesc = {};
 		rasterDesc.FillMode = D3D12_FILL_MODE_SOLID;
 		rasterDesc.CullMode = D3D12_CULL_MODE_NONE;
@@ -37,6 +40,7 @@ public:
 		rasterDesc.ConservativeRaster = D3D12_CONSERVATIVE_RASTERIZATION_MODE_OFF;
 		desc.RasterizerState = rasterDesc;
 
+		// Configure depth test
 		D3D12_DEPTH_STENCIL_DESC depthStencilDesc = {};
 		depthStencilDesc.DepthEnable = TRUE;
 		depthStencilDesc.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
@@ -44,22 +48,19 @@ public:
 		depthStencilDesc.StencilEnable = FALSE;
 		desc.DepthStencilState = depthStencilDesc;
 
+		// Configure blending
 		D3D12_BLEND_DESC blendDesc = {};
 		blendDesc.AlphaToCoverageEnable = FALSE;
 		blendDesc.IndependentBlendEnable = FALSE;
-		const D3D12_RENDER_TARGET_BLEND_DESC defaultRenderTargetBlend = {
-		FALSE , FALSE ,
-		D3D12_BLEND_ONE , D3D12_BLEND_ZERO , D3D12_BLEND_OP_ADD ,
-		D3D12_BLEND_ONE , D3D12_BLEND_ZERO , D3D12_BLEND_OP_ADD ,
-		D3D12_LOGIC_OP_NOOP ,
-		D3D12_COLOR_WRITE_ENABLE_ALL
-		};
+		const D3D12_RENDER_TARGET_BLEND_DESC defaultRenderTargetBlend = { FALSE, FALSE, D3D12_BLEND_ONE, D3D12_BLEND_ZERO, D3D12_BLEND_OP_ADD, D3D12_BLEND_ONE, D3D12_BLEND_ZERO, D3D12_BLEND_OP_ADD, D3D12_LOGIC_OP_NOOP, D3D12_COLOR_WRITE_ENABLE_ALL };
+
+		// Apply the default blend settings to every render target.
 		for (int i = 0; i < D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT; i++)
 		{
 			blendDesc.RenderTarget[i] = defaultRenderTargetBlend;
 		}
-		desc.BlendState = blendDesc;
 
+		desc.BlendState = blendDesc;
 		desc.SampleMask = UINT_MAX;
 		desc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
 		desc.NumRenderTargets = 1;
@@ -67,14 +68,17 @@ public:
 		desc.DSVFormat = DXGI_FORMAT_D32_FLOAT;
 		desc.SampleDesc.Count = 1;
 
+		// Create the pipeline state using the completed description
 		ID3D12PipelineState* pso;
 		HRESULT hr = core->device->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&pso));
 
+		// Store pipeline object in the map
 		psos.insert({ name, pso });
 	}
 
 	void bind(Core* core, std::string name)
 	{
+		// Bind the pipeline state associated with the requested name
 		core->GetCommandList()->SetPipelineState(psos[name]);
 	}
 };
