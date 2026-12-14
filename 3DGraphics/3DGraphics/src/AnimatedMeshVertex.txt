@@ -23,10 +23,15 @@ struct PS_INPUT
 };
 PS_INPUT VS( VS_INPUT input ) {
 	PS_INPUT output;
+
+	// Retrieve transformations from 4 bones surrounding the vertex
+	// Multiply by weight to determine contribution to the vertex
 	float4x4 transform = bones[ input.BoneIDs [0]] * input.BoneWeights [0];
 	transform += bones[ input.BoneIDs [1]] * input.BoneWeights [1];
 	transform += bones[ input.BoneIDs [2]] * input.BoneWeights [2];
 	transform += bones[ input.BoneIDs [3]] * input.BoneWeights [3];
+
+	// Apply blends to the original transformation of the mesh so it is in the correct skeletal position
 	output.Pos = mul( input .Pos, transform);
 	output.Pos = mul(output.Pos, W);
 	output.Pos = mul(output.Pos, VP);

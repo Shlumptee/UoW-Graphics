@@ -19,7 +19,6 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <Text Include="src\AnimatedMeshPixel.txt" />
     <Text Include="src\AnimatedMeshVertex.txt" />
     <Text Include="src\Fragment.txt" />
     <Text Include="src\SineMeshVertex.txt" />

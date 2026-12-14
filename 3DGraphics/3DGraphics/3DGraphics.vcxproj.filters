@@ -24,9 +24,6 @@
     <Text Include="src\Vertex.txt">
       <Filter>Source Files</Filter>
     </Text>
-    <Text Include="src\AnimatedMeshPixel.txt">
-      <Filter>Source Files</Filter>
-    </Text>
     <Text Include="src\AnimatedMeshVertex.txt">
       <Filter>Source Files</Filter>
     </Text>

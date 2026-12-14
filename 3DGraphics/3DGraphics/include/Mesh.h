@@ -160,11 +160,8 @@ public:
 		vbDesc.SampleDesc.Quality = 0;
 		vbDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 
-		core->device->CreateCommittedResource(&heapprops, D3D12_HEAP_FLAG_NONE, &vbDesc,
-			D3D12_RESOURCE_STATE_COMMON, NULL, IID_PPV_ARGS(&vertexBuffer));
-
-		core->uploadResource(vertexBuffer, vertices, numVertices * vertexSizeInBytes,
-			D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
+		core->device->CreateCommittedResource(&heapprops, D3D12_HEAP_FLAG_NONE, &vbDesc, D3D12_RESOURCE_STATE_COMMON, NULL, IID_PPV_ARGS(&vertexBuffer));
+		core->uploadResource(vertexBuffer, vertices, numVertices * vertexSizeInBytes, D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
 
 		vbView.BufferLocation = vertexBuffer->GetGPUVirtualAddress();
 		vbView.StrideInBytes = vertexSizeInBytes;
@@ -180,10 +177,8 @@ public:
 		ibDesc.SampleDesc.Count = 1;
 		ibDesc.SampleDesc.Quality = 0;
 		ibDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
-		HRESULT hr = core->device->CreateCommittedResource(&heapprops, D3D12_HEAP_FLAG_NONE, &ibDesc,
-			D3D12_RESOURCE_STATE_COMMON, NULL, IID_PPV_ARGS(&indexBuffer));
-		core->uploadResource(indexBuffer, indices, numIndices * sizeof(unsigned int),
-			D3D12_RESOURCE_STATE_INDEX_BUFFER);
+		HRESULT hr = core->device->CreateCommittedResource(&heapprops, D3D12_HEAP_FLAG_NONE, &ibDesc, D3D12_RESOURCE_STATE_COMMON, NULL, IID_PPV_ARGS(&indexBuffer));
+		core->uploadResource(indexBuffer, indices, numIndices * sizeof(unsigned int), D3D12_RESOURCE_STATE_INDEX_BUFFER);
 
 		ibView.BufferLocation = indexBuffer->GetGPUVirtualAddress();
 		ibView.Format = DXGI_FORMAT_R32_UINT;
